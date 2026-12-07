@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mehfil</title>
+<meta name="claude:search" content="Mehfil is a working phone web app for groups eating out at cafés. The host scans the table QR, friends join from their browser, the table votes to grow a plant, puppy or campfire, orders food, then puts phones down. It grows while phones stay flat and wilts when one is picked up; a full bloom unlocks a café reward and a stamp. Dark green night-garden look.">
+<meta name="theme-color" content="#0E1A13">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mehfil">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap">
+<style>
+/* VOICE   warm and calm, never preachy about phones; follows the v2 hi-fi screens
+   IDEA    a night-time café table where something grows while everyone is present
+   PICTURE the thing the table grows (Tulsi plant, puppy, campfire), drawn live in SVG with a soft glow
+   COLOUR  Night Garden ground, Leaf for growth and actions, Chai for rewards and pauses, Diya for wilting
+   TYPE    Fraunces for headings and big moments, DM Sans for everything else
+   LAYOUT  one phone-width column; tab screens have a bottom nav; main action pinned low */
+:root{--bg:#0E1A13;--bg2:#15261C;--bg3:#1E3427;--ink:#EEF5E9;--mute:#A8B9AB;--leaf:#9BE07A;--chai:#F4B860;--diya:#F08A6C;--line:#ffffff17;color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{background:#08110C}
+body{margin:0;color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip;background:#08110C}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:700;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:40px}h2{font-size:30px}h3{font-size:20px}
+p{margin:0}button,input{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app">
+<style>
+#app{max-width:440px;margin:0 auto;min-height:100vh;min-height:100dvh;background:var(--bg);position:relative}
+.scr{display:none;min-height:100vh;min-height:100dvh;flex-direction:column;gap:16px;padding:calc(18px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom))}
+.scr.on{display:flex}.scr.tab{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+.btn{appearance:none;border:0;border-radius:18px;min-height:56px;padding:0 20px;font-weight:700;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;transition:transform .15s}
+.btn:active{transform:scale(.98)}.btn.p{background:var(--leaf);color:#0E1A13}.btn.s{background:none;box-shadow:inset 0 0 0 1.5px #ffffff30}
+.btn:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--chai);outline-offset:2px}
+.link{background:none;border:0;color:var(--leaf);font-weight:500;min-height:44px;padding:0;cursor:pointer}
+.ul{text-decoration:underline;text-underline-offset:3px}
+.back{align-self:flex-start;background:none;border:0;color:var(--mute);min-height:44px;padding:0;cursor:pointer;display:flex;align-items:center;gap:6px}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:16px}
+.small{font-size:13px;color:var(--mute)}.mute{color:var(--mute)}.center{text-align:center}
+.row{display:flex;gap:10px;align-items:center}.sp{justify-content:space-between}.push{margin-top:auto}.col{display:flex;flex-direction:column;gap:10px}
+.eye{font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--leaf);text-transform:uppercase}
+.av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;color:#0E1A13;flex:none}
+.pill{align-self:center;font-size:13px;font-weight:500;border-radius:99px;padding:4px 12px;background:#9BE07A1f;color:var(--leaf);display:inline-flex;align-items:center;gap:6px}
+.pill.ch{background:#F4B86022;color:var(--chai)}
+.chip2{font-size:13px;border-radius:99px;padding:4px 12px;background:#9BE07A1f;color:var(--leaf);font-weight:500}
+.grow{width:100%;height:100%}.grow svg{width:100%;height:100%;display:block;overflow:visible}
+input.f{width:100%;min-height:56px;border-radius:14px;border:1.5px solid #9BE07A66;background:var(--bg2);padding:0 16px;font-size:18px}
+.stp{display:flex;gap:6px;align-items:center}.stp i{width:26px;height:26px;border-radius:50%;border:2px solid #ffffff2e;display:grid;place-items:center}.stp i.f{background:var(--leaf);border-color:var(--leaf)}.stp svg{width:14px;height:14px}
+.th{width:60px;height:60px;border-radius:12px;background:radial-gradient(circle,#6B4527,#2A1C12 75%);display:grid;place-items:center;flex:none}.th svg{width:26px;height:26px}
+.seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--bg2);border-radius:99px;padding:4px;gap:2px}
+.seg button{min-height:40px;border:0;border-radius:99px;background:none;color:var(--mute);font-weight:500;cursor:pointer;padding:0 16px}
+.seg button.on{background:var(--leaf);color:#0E1A13;font-weight:700}
+.glow{position:relative}.glow::before{content:"";position:absolute;inset:-10%;background:radial-gradient(circle,#9BE07A2e,transparent 62%);pointer-events:none}
+</style>
+
+<section class="scr" id="s-welcome">
+<style>#s-welcome{text-align:center}#wArt{width:230px;height:230px;align-self:center;margin-top:6vh}.aud{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}</style>
+<div class="glow" id="wArt"><div class="grow" id="wGrow"></div></div>
+<h1>Mehfil</h1>
+<p class="mute">Eating out with your people? Put phones down, grow something together and unlock café rewards.</p>
+<div class="aud"><span class="chip2">Families</span><span class="chip2">Friends</span><span class="chip2">Office teams</span></div>
+<div class="col push"><button class="btn p" id="wGo">Get started</button><button class="btn s" id="wHave">I already have an account</button></div>
+</section>
+
+<section class="scr" id="s-name">
+<button class="back" data-back>Back</button>
+<h2>What should we call you?</h2>
+<p class="mute">Your table sees this name. No account or password needed.</p>
+<input class="f" id="nIn" maxlength="20" autocomplete="given-name" placeholder="Your first name">
+<button class="btn p push" id="nGo">Continue</button>
+</section>
+
+<section class="scr tab" id="s-home">
+<style>
+.scan{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:12px;align-items:center}
+.scan .btn{grid-column:1/-1}
+.tcard{width:76px;height:96px;border-radius:12px;background:#EEF5E9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 10px 18px #0006}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mc{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:10px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:6px}
+.mc .th{width:100%;height:64px}.mc b{font-size:15px}.mc span{font-size:13px;color:var(--chai)}
+</style>
+<div class="row sp"><div><p class="mute" id="hHi">Good evening,</p><h2 id="hName"></h2></div><button class="av" id="hAv" style="width:44px;height:44px;background:var(--chai);border:0;cursor:pointer" aria-label="Profile"></button></div>
+<div class="card scan"><div><h3>At a café or restaurant?</h3><p class="small">Scan the QR on your table to start a phone-free session.</p></div><div class="tcard" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#9BE07A"/><path d="M12 18v-6M12 13c-3 0-4-2-4-4 3 0 4 2 4 4zm0-1c3 0 4-2 4-4-3 0-4 2-4 4z" fill="#0E1A13" stroke="#0E1A13" stroke-width="1.2"/></svg><span id="hQr" style="width:48px;height:48px"></span></div><button class="btn p" id="hScan">Scan table QR</button></div>
+<div class="row sp"><h3>Rewards near you</h3><button class="link" data-go="cafes">See all</button></div>
+<div class="mini" id="hMini"></div>
+<div class="card" id="hProg"></div>
+</section>
+
+<section class="scr tab" id="s-cafes">
+<style>
+.search{display:flex;align-items:center;gap:10px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:0 14px;min-height:50px}
+.search input{flex:1;background:none;border:0;font-size:16px;min-height:48px;outline:none}
+.flt{display:flex;gap:8px;overflow-x:auto}.flt button{flex:none;border:1px solid #ffffff2e;background:none;border-radius:99px;min-height:38px;padding:0 12px;cursor:pointer;color:var(--ink);font-size:14px}
+.flt button.on{background:var(--leaf);color:#0E1A13;border-color:var(--leaf);font-weight:700}
+.cc{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:14px;align-items:center;text-align:left;cursor:pointer;width:100%;color:var(--ink)}
+.cc b{display:block;font-size:17px}.cc .nx{font-size:13px;color:var(--chai)}.cc .pr{color:var(--leaf);font-weight:700}
+</style>
+<h2>Partner cafés</h2>
+<label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A8B9AB" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="cSearch" placeholder="Search cafés or areas" aria-label="Search cafés or areas"></label>
+<div class="flt" id="cFlt"><button data-f="family">Family</button><button data-f="friends">Friends</button><button data-f="office">Office</button><button data-f="quiet">Quiet hours</button></div>
+<div class="col" id="cList"></div>
+</section>
+
+<section class="scr" id="s-cafe">
+<style>
+.hero{height:150px;border-radius:20px;background:radial-gradient(ellipse at 50% 60%,#6B4527,#2A1C12 75%);display:flex;align-items:flex-end;justify-content:center;gap:40px;padding-bottom:18px}
+.lad{display:flex;flex-direction:column;gap:4px}.lr{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:40px;color:var(--mute)}
+.lr i{width:28px;height:28px;border-radius:50%;background:#ffffff12;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700}
+.lr.nx{color:var(--ink);font-weight:500}.lr.nx i{background:var(--leaf);color:#0E1A13}.lr.got i{background:#9BE07A33;color:var(--leaf)}
+</style>
+<button class="back" data-back><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>Back</button>
+<div class="hero" aria-hidden="true"><svg width="64" height="56" viewBox="0 0 64 56" fill="none" stroke="#F4B860" stroke-width="3" stroke-linecap="round"><path d="M8 22h40v12a16 16 0 0 1-16 16h-8A16 16 0 0 1 8 34z"/><path d="M48 26h4a6 6 0 0 1 0 12h-5"/><path d="M20 4c-3 4 3 6 0 10M30 4c-3 4 3 6 0 10"/></svg><div style="width:70px;height:80px"><div class="grow" id="cdGrow"></div></div></div>
+<h2 id="cdName"></h2>
+<p class="small row" style="gap:6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span id="cdLoc"></span></p>
+<div class="row" style="flex-wrap:wrap;gap:8px"><span class="pill ch" id="cdQuiet" style="align-self:auto"></span><span class="pill" style="align-self:auto">Good for groups</span></div>
+<h3 style="font-family:'DM Sans';font-size:17px">Rewards for full blooms</h3>
+<div class="card lad" id="cdLad"></div>
+<button class="btn p push" id="cdGo">I'm here, scan table QR</button>
+</section>
+
+<section class="scr" id="s-scan">
+<style>
+#s-scan{background:#0A120D}
+.cam{position:relative;aspect-ratio:1;border-radius:24px;overflow:hidden;background:radial-gradient(circle,#4A3220,#1C130C 75%);display:grid;place-items:center}
+.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cam .ill{display:flex;flex-direction:column;align-items:center;gap:8px;background:#EEF5E9;border-radius:14px;padding:14px 16px;box-shadow:0 18px 30px #0008}
+.cam.live .ill{display:none}
+.corner{position:absolute;width:34px;height:34px;border:4px solid var(--leaf)}
+.found{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));width:min(400px,calc(100% - 32px));background:#1E3427;border:1px solid #9BE07A66;border-radius:18px;padding:14px;display:flex;gap:12px;align-items:center;cursor:pointer;text-align:left;color:var(--ink)}
+.found i{width:32px;height:32px;border-radius:50%;background:var(--leaf);display:grid;place-items:center;flex:none}
+</style>
+<div class="row sp"><button class="back" data-back aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button><b>Scan table QR</b><span style="width:20px"></span></div>
+<div class="cam" id="scCam"><video id="scVid" playsinline muted></video><div class="ill" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#9BE07A"/><path d="M12 18v-6M12 13c-3 0-4-2-4-4 3 0 4 2 4 4zm0-1c3 0 4-2 4-4-3 0-4 2-4 4z" fill="#0E1A13" stroke="#0E1A13" stroke-width="1.2"/></svg><span id="scQr" style="width:80px;height:80px"></span><i style="width:60px;height:5px;border-radius:3px;background:#A8B9AB"></i></div>
+<span class="corner" style="left:14%;top:14%;border-right:0;border-bottom:0"></span><span class="corner" style="right:14%;top:14%;border-left:0;border-bottom:0"></span><span class="corner" style="left:14%;bottom:14%;border-right:0;border-top:0"></span><span class="corner" style="right:14%;bottom:14%;border-left:0;border-top:0"></span></div>
+<h2 class="center" style="font-size:26px">Scan the QR on your table</h2>
+<p class="small center" id="scHint">You will find it on the table card or menu stand.</p>
+<div class="row" style="justify-content:center;gap:20px;flex-wrap:wrap"><button class="link ul" id="scDemo">Use a demo table</button><button class="link ul" id="scCode">Join with a table code</button></div>
+<div class="row" id="scCodeRow" hidden><input class="f" id="scCodeIn" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Code, e.g. K7P2" style="text-transform:uppercase;letter-spacing:.2em;font-weight:700"><button class="btn p" id="scCodeGo" style="width:auto">Join</button></div>
+<button class="found" id="scFound" hidden><i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0E1A13" stroke-width="3"><path d="m5 12 5 5 9-10"/></svg></i><span><b id="scFoundT"></b><br><span class="small" id="scFoundS">Tap to continue</span></span></button>
+</section>
+
+<section class="scr" id="s-gjoin">
+<style>#s-gjoin{text-align:center}#gjArt{width:150px;height:150px;align-self:center}#s-gjoin .av{width:56px;height:56px;font-size:22px;align-self:center;margin-top:5vh}#s-gjoin label{text-align:left;display:flex;flex-direction:column;gap:8px}</style>
+<span class="av" id="gjAv" style="background:var(--chai)"></span>
+<h2 id="gjT"></h2>
+<p class="small" id="gjS"></p>
+<div class="glow" id="gjArt"><div class="grow" id="gjGrow"></div></div>
+<label><span class="small">Your name</span><input class="f" id="gjIn" maxlength="20" autocomplete="given-name" placeholder="Your first name"></label>
+<button class="btn p push" id="gjGo">Join the table</button>
+<p class="small">You can get the app later to keep your plant.</p>
+</section>
+
+<section class="scr" id="s-wait">
+<style>#s-wait{justify-content:center;align-items:center;text-align:center}#waitArt{width:110px;height:110px}#wBtns{display:flex;flex-direction:column;gap:10px;width:100%}</style>
+<div class="glow" id="waitArt"><div class="grow" id="waitGrow"></div></div>
+<h3 id="wTxt"></h3><p class="mute" id="wSub"></p><div id="wBtns"></div>
+</section>
+
+<section class="scr" id="s-lobby">
+<style>
+.qrbox{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px}
+.qr{width:150px;height:150px;background:#EEF5E9;border-radius:14px;padding:6px}.qr svg{width:100%;height:100%;display:block}
+.who{display:flex;flex-direction:column;gap:12px}.wr{display:flex;align-items:center;gap:12px}.wr b{flex:1;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wr .st{font-size:13px;color:var(--mute)}
+.wr .h{color:var(--leaf)}
+</style>
+<button class="back" id="lBack"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>Back</button>
+<div><p class="eye" id="lEye"></p><h2 id="lT">Invite your table</h2><p class="small" id="lS">Friends scan this to join. No app needed.</p></div>
+<div class="card qrbox" id="lQr"><div class="qr" id="lQrSvg"></div><button class="link small" id="lLink" style="color:var(--mute);min-height:32px"></button></div>
+<div class="card" id="lSolo" hidden><b>Demo table.</b> <span class="mute">Pretend friends Riya, Kabir and Zoya join in a moment. In the session, tap Demo at the top to make them pick up their phones.</span></div>
+<h3 style="font-family:'DM Sans';font-size:17px">Who's here</h3>
+<div class="who" id="lWho"></div>
+<div id="lNoPh"><button class="link" id="lAddNp">+ Add someone without a phone</button><div class="row" id="lNpRow" hidden><input class="f" id="lNpIn" maxlength="20" placeholder="Their name, e.g. Mom"><button class="btn p" id="lNpGo" style="width:auto">Add</button></div></div>
+<div class="row" id="lGroup"><span class="small">Group</span><div class="seg" id="lSeg"><button data-g="family">Family</button><button data-g="friends">Friends</button><button data-g="office">Office</button></div></div>
+<button class="btn p push" id="lGo">Everyone's in</button>
+<p class="mute center push" id="lWait"></p>
+</section>
+
+<section class="scr" id="s-vote">
+<style>
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.op{background:var(--bg2);border:1.5px solid var(--line);border-radius:18px;padding:12px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:4px;color:var(--ink)}
+.op.on{border-color:var(--leaf);background:#1A2E21}
+.op .art{height:96px}.op b{font-family:Fraunces,Georgia,serif;font-size:20px}.op .win{font-size:13px;color:var(--leaf);background:#9BE07A1f;border-radius:99px;padding:2px 10px;font-weight:500}
+.vot{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);min-height:20px}.vot i{width:16px;height:16px;border-radius:50%;margin-right:-10px;border:2px solid var(--bg2)}.vot i:last-of-type{margin-right:0}
+.op.lead .vot{color:var(--leaf)}
+</style>
+<div><p class="eye">Step 1 of 3</p><h2>What should we grow?</h2></div>
+<p class="mute">Everyone votes and the most votes wins. The rules are the same for all of them.</p>
+<div class="opts" id="vOpts"></div>
+<button class="btn p push" id="vGo"></button>
+<p class="mute center push" id="vWait"></p>
+</section>
+
+<section class="scr" id="s-order">
+<style>.oart{height:150px;border-radius:20px;background:radial-gradient(ellipse at 50% 55%,#5A3B22,#1E150E 75%);display:grid;place-items:center}.os{display:flex;flex-direction:column;gap:12px}.os .wr .st{display:flex;align-items:center;gap:6px}.ok{color:var(--leaf)!important}.wt{color:var(--chai)!important}</style>
+<div><p class="eye">Step 2 of 3</p><h2>Order your food first</h2></div>
+<p class="mute">Use the café menu now. The session starts once everyone has ordered, because waiting for food is when phones usually come out.</p>
+<div class="oart" aria-hidden="true"><svg width="250" height="120" viewBox="0 0 250 120"><g fill="#A8B9AB"><rect x="18" y="20" width="5" height="78" rx="2"/><rect x="8" y="14" width="3" height="28" rx="1.5"/><rect x="16" y="14" width="3" height="28" rx="1.5"/><rect x="24" y="14" width="3" height="28" rx="1.5"/><rect x="8" y="38" width="19" height="6" rx="3"/></g><circle cx="90" cy="60" r="46" fill="#EEF5E9"/><circle cx="90" cy="60" r="34" fill="#DCE8D6"/><circle cx="78" cy="56" r="9" fill="#F4B860"/><circle cx="98" cy="50" r="6" fill="#F08A6C"/><circle cx="102" cy="68" r="9" fill="#9BE07A"/><circle cx="80" cy="72" r="5" fill="#D9784A"/><rect x="160" y="10" width="70" height="98" rx="10" fill="#1E3427" stroke="#3A5644" stroke-width="2"/><rect x="172" y="24" width="36" height="7" rx="3.5" fill="#9BE07A"/><g fill="#A8B9AB"><rect x="172" y="42" width="46" height="4" rx="2"/><rect x="172" y="54" width="38" height="4" rx="2"/><rect x="172" y="66" width="46" height="4" rx="2"/><rect x="172" y="78" width="30" height="4" rx="2"/><rect x="172" y="90" width="42" height="4" rx="2"/></g></svg></div>
+<div class="os" id="oList"></div>
+<button class="btn p push" id="oGo"></button>
+</section>
+
+<section class="scr" id="s-down">
+<style>.phs{display:flex;justify-content:center;align-items:center;gap:6px;padding:22px 10px}.ph{width:64px;height:110px;border-radius:14px;border:2px solid #3A5644;display:grid;place-items:center;background:#0E1A13}.ph svg{width:30px;height:30px}.dash{width:12px;border-top:2px dashed #3A5644}
+.roles{display:flex;flex-direction:column;gap:10px}.rl{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:12px;align-items:center}.rl i{width:10px;height:10px;border-radius:50%}.rl .me{color:var(--leaf);font-weight:700}</style>
+<div><p class="eye">Step 3 of 3</p><h2>Put your phones down</h2></div>
+<p class="mute">Place them side by side, screen up. After a minute the screens go almost dark, so nobody is tempted to look.</p>
+<div class="card phs" id="dPhones" aria-hidden="true"></div>
+<div class="card"><b>Your roles</b><div class="roles" id="dRoles" style="margin-top:10px"></div></div>
+<p class="small center" id="dNote"></p>
+<button class="btn p push" id="dGo"></button>
+</section>
+
+<section class="scr" id="s-session">
+<style>
+#s-session{background:#060D09;gap:10px;transition:background 1.5s}
+#s-session.warm{background:#120D0A}
+.stop{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#EEF5E980;min-height:32px;gap:10px}
+.tb{background:none;border:0;color:var(--mute);font-size:13px;min-height:32px;padding:0 0 0 10px;cursor:pointer}
+.ban{display:flex;gap:12px;align-items:center;background:#2A1712;border:1px solid #F08A6C66;border-radius:16px;padding:14px}
+.ban b{display:block}.ban p{font-size:13px;color:#F3C4B5}
+.sb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
+.stage{width:min(260px,72vw);aspect-ratio:240/260;position:relative;transition:filter 2s}
+.stage::before{content:"";position:absolute;inset:-28%;background:radial-gradient(circle,var(--gl,#9BE07A30),transparent 60%);transition:background 1.5s}
+#s-session:not(.lit) .stage{filter:brightness(.42) saturate(.7)}
+#s-session.warm .stage{--gl:#F08A6C2a}
+#sT{font-size:24px;font-weight:600;transition:opacity 2s}#s-session.lg #sT{font-size:32px;font-weight:700}#s-session.warm #sT{color:var(--diya)}
+#s-session:not(.lit) #sT,#s-session:not(.lit) #sS{opacity:.55}
+#sS{font-size:14px;color:var(--mute)}
+.bar{width:100%;height:6px;border-radius:6px;background:#ffffff14;overflow:hidden}.bar i{display:block;height:100%;background:var(--leaf);border-radius:6px;transition:width .6s}
+#s-session.warm .bar i{background:var(--diya)}
+.acts2{display:flex;gap:8px;width:100%}.acts2 button{flex:1;min-height:46px;border-radius:14px;border:1px solid #ffffff30;background:none;cursor:pointer;font-weight:500}
+.foot{text-align:center;color:var(--diya);font-size:14px;min-height:20px}
+.chips{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;transition:opacity 2s}#s-session:not(.lit) .chips{opacity:.6}
+.chip{min-height:44px;border-radius:99px;border:1px solid #ffffff1f;background:#ffffff0a;font-size:13px;display:flex;align-items:center;gap:6px;padding:0 12px;cursor:pointer;position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;white-space:nowrap}
+.chip svg{width:16px;height:16px;position:relative;flex:none}.chip span{position:relative}.chip:disabled{opacity:.4;cursor:default}
+.chip.hold::before{content:"";position:absolute;inset:0;background:#9BE07A44;transform:scaleX(var(--h,0));transform-origin:left}
+.sway{animation:sway 7s ease-in-out infinite;transform-box:view-box;transform-origin:120px 192px}
+@keyframes sway{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg)}}
+.flick{animation:flick .8s ease-in-out infinite alternate;transform-box:view-box;transform-origin:120px 205px}
+@keyframes flick{to{transform:scale(.93,1.07)}}
+.rise{animation:rise 3.2s linear infinite}.d2{animation-delay:1.1s}
+@keyframes rise{0%{transform:translateY(12px);opacity:0}30%{opacity:1}100%{transform:translateY(-34px);opacity:0}}
+.spark{animation:spark 2.4s linear infinite}@keyframes spark{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-70px);opacity:0}}
+.wag{animation:wag .5s ease-in-out infinite alternate;transform-box:view-box;transform-origin:170px 196px}@keyframes wag{from{transform:rotate(-16deg)}to{transform:rotate(18deg)}}
+.float{animation:float 2.4s ease-in-out infinite}@keyframes float{0%{transform:translateY(8px);opacity:0}40%{opacity:1}100%{transform:translateY(-30px);opacity:0}}
+</style>
+<div class="stop"><span id="sWhere"></span><span class="row" style="gap:0"><span id="clk"></span><button class="tb" id="sDemo" hidden>Demo</button></span></div>
+<div class="ban" id="sBan" hidden><span class="av" id="sBanAv"></span><div><b id="sBanT"></b><p id="sBanS"></p></div></div>
+<div class="sb">
+<span class="pill" id="sPill" hidden></span>
+<div class="stage"><div class="grow" id="sGrow"></div></div>
+<h2 id="sT"></h2>
+<div class="bar" id="sBar" hidden><i id="sBarI"></i></div>
+<p id="sS"></p>
+<div class="acts2" id="sActs" hidden><button data-a="call">I'm taking a call</button><button data-a="bill" id="sActBill">I'm paying the bill</button></div>
+</div>
+<p class="foot" id="sFoot" hidden></p>
+<div class="chips" id="sChips">
+<button class="chip" id="cPhoto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Photo moment</span></button>
+<button class="chip" id="cBill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span id="cBillT">Pay bill</span></button>
+<button class="chip hold" id="cCall"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span>Hold for calls</span></button>
+</div>
+</section>
+
+<section class="scr" id="s-photo">
+<style>#s-photo{background:#060D09;text-align:center}.frame{aspect-ratio:3/2;border:2px dashed #ffffff40;border-radius:20px;background:#1A2E21;display:grid;place-items:center;position:relative;overflow:hidden;cursor:pointer}.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.frame .rec{position:absolute;right:14px;top:14px;width:10px;height:10px;border-radius:50%;background:var(--diya)}</style>
+<div class="stop"><span class="sWhere"></span><span class="clk2"></span></div>
+<span class="pill ch" style="margin-top:4vh"><svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor"><rect x="1" y="1" width="3" height="8"/><rect x="6" y="1" width="3" height="8"/></svg><span id="phPill">Plant paused</span></span>
+<h1 style="font-size:36px">Food's here!</h1>
+<p style="color:var(--chai);font-weight:700;font-size:17px" id="phT"></p>
+<p class="small" id="phS"></p>
+<label class="frame" id="phFrame"><input type="file" accept="image/*" capture="user" id="phIn" hidden><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#A8B9AB" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><img id="phImg" alt="Your group photo" hidden><i class="rec"></i></label>
+<button class="btn s" id="phTake">Take group photo</button>
+<button class="btn p push" id="phDone">Done, phones down</button>
+</section>
+
+<section class="scr" id="s-paused">
+<style>#s-paused{background:#060D09;text-align:center;align-items:center}#pArt{width:150px;height:160px}#pArt::before{background:radial-gradient(circle,#F4B8602a,transparent 62%)}.num{font:700 54px/1 "DM Sans",sans-serif;color:var(--chai);font-variant-numeric:tabular-nums}.tip{display:flex;gap:12px;text-align:left;align-items:flex-start;width:100%}.tip b{display:block;font-size:15px}.tip p{font-size:13px;color:var(--mute)}</style>
+<div class="stop" style="width:100%"><span class="sWhere"></span><span class="clk2"></span></div>
+<span class="pill ch" style="margin-top:3vh"><svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor"><rect x="1" y="1" width="3" height="8"/><rect x="6" y="1" width="3" height="8"/></svg>Paused</span>
+<div class="glow" id="pArt"><div class="grow" id="pGrow"></div></div>
+<h2 id="pT" style="font-size:28px"></h2>
+<p class="num" id="pTime"></p>
+<p class="small" id="pS"></p>
+<div class="card tip"><span id="pIcon"></span><div><b id="pTipT"></b><p id="pTipS"></p></div></div>
+<button class="btn p push" id="pGo"></button>
+</section>
+
+<section class="scr" id="s-bloom">
+<style>#s-bloom{text-align:center;align-items:center;overflow:hidden}#bArt{width:170px;height:180px}
+.rcard{width:100%;text-align:left;background:#1D1C13;border:1px solid #F4B86066;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.rcard .eye{color:var(--chai)}.rq{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center}.rq .qr{width:96px;height:96px;padding:4px;border-radius:10px}
+.rcode{color:var(--chai);font-weight:700;font-size:19px}.rfoot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #ffffff17;padding-top:10px;gap:10px}
+.pet{position:absolute;top:-20px;width:10px;height:16px;border-radius:60% 0;animation:fall linear infinite;pointer-events:none}@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+#s-bloom>*:not(#conf){position:relative;z-index:1}#conf{position:absolute;inset:0;z-index:0;pointer-events:none}</style>
+<div id="conf" aria-hidden="true"></div>
+<div class="glow" id="bArt"><div class="grow" id="bGrow"></div></div>
+<h1 style="font-size:32px">You grew it together!</h1>
+<p class="small" id="bSub"></p>
+<div class="rcard"><p class="eye" id="bEye"></p><h3 id="bRw"></h3><div class="rq" id="bQ"><div class="qr" id="bQr"></div><div><p class="small" style="color:var(--ink)">Show this at billing</p><p class="rcode" id="bCode"></p><p class="small" id="bValid"></p></div></div><div class="rfoot"><div class="stp" id="bStp"></div><span class="small" id="bNext"></span></div></div>
+<button class="btn p push" id="bSave">Save memory</button>
+<button class="link ul small" id="bGuestV">See what guests get</button>
+</section>
+
+<section class="scr" id="s-gbloom">
+<style>#s-gbloom{text-align:center;align-items:center}#gbArt{width:190px;height:200px;margin-top:6vh}</style>
+<div class="glow" id="gbArt"><div class="grow" id="gbGrow"></div></div>
+<h2 id="gbT"></h2>
+<p class="mute" id="gbS"></p>
+<div class="stp" id="gbStp"></div>
+<div class="col push" style="width:100%"><button class="btn p" id="gbGo">Get the app to keep it</button><button class="btn s" id="gbNo">Not now</button></div>
+</section>
+
+<section class="scr" id="s-ended">
+<style>#s-ended{justify-content:center;text-align:center;align-items:center}#eArt{width:170px;height:180px}</style>
+<div class="glow" id="eArt"><div class="grow" id="eGrow"></div></div>
+<h2 id="eT"></h2><p class="mute" id="eS"></p>
+<button class="btn p" data-go="home">Back home</button>
+</section>
+
+<section class="scr tab" id="s-garden">
+<style>.mem{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:12px;align-items:center}.mem h3{font-size:19px}.mem .grow{height:70px}.mem img{width:64px;height:64px;object-fit:cover;border-radius:12px}.sc{display:flex;flex-direction:column;gap:10px}.sc .r1 span{color:var(--leaf);font-weight:700;font-size:14px}.sc .nx{color:var(--chai);font-size:13px}</style>
+<h2>Your garden</h2>
+<div class="seg" id="gSeg" style="align-self:flex-start"><button data-v="mem" class="on">Memories</button><button data-v="stamps">Stamp cards</button></div>
+<div class="col" id="gMem"></div>
+<div class="row sp" id="gStH"><h3 style="font-family:'DM Sans';font-size:17px">Stamp cards</h3><button class="link" id="gAll">See all</button></div>
+<div class="col" id="gSt"></div>
+</section>
+
+<section class="scr tab" id="s-profile">
+<style>.set{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px}.set+.set{border-top:1px solid var(--line)}.tg{width:52px;height:32px;border-radius:99px;background:#ffffff26;border:0;position:relative;cursor:pointer;flex:none}.tg::after{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#EEF5E9;transition:transform .2s}.tg.on{background:var(--leaf)}.tg.on::after{transform:translateX(20px);background:#0E1A13}</style>
+<h2>Profile</h2>
+<div class="card col"><span class="small">Your name</span><div class="row"><input class="f" id="pfName" maxlength="20"><button class="btn p" id="pfSave" style="width:auto">Save</button></div></div>
+<div class="card">
+<div class="set"><div><b>Demo speed</b><p class="small">The table blooms in 3 minutes instead of 45.</p></div><button class="tg" id="tgSpeed" aria-label="Demo speed"></button></div>
+<div class="set"><div><b>Sample history</b><p class="small">Example memories and stamps, so the garden and cafés are not empty in a demo.</p></div><button class="tg" id="tgSample" aria-label="Sample history"></button></div>
+</div>
+<button class="btn s" id="pfSolo">Try a table with pretend friends</button>
+<button class="btn s" id="pfCards">Table cards to print</button>
+<p class="small">Phones talk to each other through a free public test server. That is fine for a demo, but don't share anything private at the table.</p>
+</section>
+
+<section class="scr" id="s-cards">
+<style>.tcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}.tc{background:#EEF5E9;color:#0E1A13;border-radius:18px;padding:14px;text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center}.tc .qr{width:130px;height:130px;padding:0;background:none}.tc b{font-family:Fraunces,Georgia,serif;font-size:18px}
+@media print{body,#app,#s-cards{background:#fff!important}#s-cards>*:not(.tcs){display:none!important}.nav{display:none!important}.tc{border:1px solid #ccc;break-inside:avoid}}</style>
+<button class="back" data-back>Back</button>
+<h2>Table cards</h2>
+<p class="mute">Print these, or show one on a laptop screen. Scanning a card with Mehfil's scanner, or any phone camera, starts a table at that café.</p>
+<button class="btn s" id="tcPrint">Print</button>
+<div class="tcs" id="tcList"></div>
+</section>
+</main>
+
+<style>
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(440px,100%);display:grid;grid-template-columns:repeat(4,1fr);background:#0B150F;border-top:1px solid var(--line);padding:6px 0 calc(6px + env(safe-area-inset-bottom));z-index:10}
+.nav button{background:none;border:0;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;min-height:52px;cursor:pointer;justify-content:center}
+.nav button.on{color:var(--leaf)}.nav svg{width:22px;height:22px}
+#ov{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:24px;background:#08110CF7}
+#ov.on{display:flex}#ov .box{max-width:380px;width:100%;text-align:center;display:flex;flex-direction:column;gap:14px}#ov ol{text-align:left;color:var(--mute);margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.demo{position:fixed;left:50%;transform:translateX(-50%);top:calc(48px + env(safe-area-inset-top));width:min(420px,calc(100% - 16px));background:#1E3427F7;border:1px solid #ffffff22;border-radius:16px;padding:10px;display:none;flex-wrap:wrap;gap:6px;z-index:30}
+.demo.on{display:flex}.demo p{width:100%;font-size:13px;color:var(--mute)}.demo button{flex:1 1 40%;min-height:44px;border-radius:12px;border:0;background:#ffffff14;font-size:14px;font-weight:500;cursor:pointer}
+#toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#0E1A13;padding:12px 16px;border-radius:12px;font-weight:500;opacity:0;transition:opacity .3s;pointer-events:none;z-index:40;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+</style>
+<nav class="nav" id="nav" hidden>
+<button data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20h-5v-6H9v6H4z"/></svg>Home</button>
+<button data-go="cafes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 9h12v5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17M9 3c-1 1.5 1 2 0 3.5M13 3c-1 1.5 1 2 0 3.5"/></svg>Cafés</button>
+<button data-go="garden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 19C5 10 11 5 20 4c-1 9-6 15-15 15z"/><path d="M5 19 13 11"/></svg>Garden</button>
+<button data-go="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Profile</button>
+</nav>
+<div id="ov" role="dialog" aria-live="polite"></div>
+<div class="demo" id="demo"><p>Demo controls. Only this phone sees them.</p><button data-d="skip">Skip ahead</button><button data-d="bloom">Bloom now</button><button data-d="bot" id="dBot">A friend picks up</button><button data-d="me" id="dMe">I pick up my phone</button><button data-d="end" id="dEnd">End session</button><button data-d="x">Close</button></div>
+<div id="toast"></div>
+
+<script src="lib/mqtt.min.js"></script>
+<script src="lib/qrcode.js"></script>
+<script src="lib/NoSleep.min.js"></script>
+<script>
+{
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ramp=(p,a,b)=>cl((p-a)/(b-a));
+const rid=(n,abc='ACDEFHJKMNPRTUVWXY3479')=>{const a=new Uint32Array(n);crypto.getRandomValues(a);let s='';for(const v of a)s+=abc[v%abc.length];return s};
+const LS={get(k,d){try{const v=localStorage.getItem('mehfil.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('mehfil.'+k,JSON.stringify(v))}catch(e){}}};
+const mix=(a,b,t)=>{const x=parseInt(a.slice(1),16),y=parseInt(b.slice(1),16),f=s=>Math.round(((x>>s)&255)*(1-t)+((y>>s)&255)*t);return'#'+((1<<24)|(f(16)<<16)|(f(8)<<8)|f(0)).toString(16).slice(1)};
+const mmss=ms=>{const s=Math.max(0,Math.round(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const togetherTxt=ms=>{const m=Math.floor(ms/60000);return m<1?`${Math.floor(ms/1000)} seconds together`:`${m} ${m===1?'minute':'minutes'} together`};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2600)};
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const qrSvg=t=>{if(!window.qrcode)return'';const q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:4,margin:2,scalable:true})};
+const LEAF='<svg viewBox="0 0 24 24"><path d="M5 19C5 10 11 5 20 4c-1 9-6 15-15 15z" fill="#0E1A13"/></svg>';
+const stamps=(n,t)=>Array.from({length:Math.min(t,10)},(_,i)=>`<i class="${i<n?'f':''}">${i<n?LEAF:''}</i>`).join('');
+const CUP='<svg viewBox="0 0 24 24" fill="none" stroke="#F4B860" stroke-width="1.8" stroke-linecap="round"><path d="M5 9h12v5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17M9 3c-1 1.5 1 2 0 3.5M13 3c-1 1.5 1 2 0 3.5"/></svg>';
+const dot=s=>/[.!?]$/.test(s)?s:s+'.',cap=s=>s.charAt(0).toUpperCase()+s.slice(1),ord=n=>n+(n===1?'st':n===2?'nd':n===3?'rd':'th');
+
+/* ---------- data ---------- */
+const CAFES=[
+{id:'brew-co',name:'Brew & Co.',area:'Delhi',dist:'0.4 km',good:'Friends, office',tags:['friends','office'],quiet:[15,18],close:'11 pm',first:'Free cookie or chai for the table'},
+{id:'courtyard',name:'The Courtyard Kitchen',area:'Delhi',dist:'0.9 km',good:'Families',tags:['family'],quiet:[16,18],close:'11 pm',first:'Free chai for the table'},
+{id:'chai-point',name:'Chai Point Social',area:'Delhi',dist:'1.2 km',good:'Friends',tags:['friends'],quiet:[14,17],close:'10 pm',first:'Free chai for the table'},
+{id:'saffron',name:'Saffron House',area:'Delhi',dist:'2.1 km',good:'Family, office',tags:['family','office'],quiet:[15,18],close:'11:30 pm',first:'Free masala chai for the table'}];
+const cafeById=id=>CAFES.find(c=>c.id===id)||CAFES[0];
+/* [blooms needed, full text, "Next:" text, short text] */
+const LADDER=c=>[[1,c.first,'free chai for the table','free chai'],[3,'A dessert to share','dessert to share','a dessert'],[5,'A free drink each','a free drink each','free drink'],[10,'15% off the bill','15% off the bill','15% off'],[15,'25% off (up to ₹300)','25% off (up to ₹300)','25% off']];
+const nextOf=(c,n)=>LADDER(c).find(r=>r[0]>n)||null,rewardAt=(c,n)=>(LADDER(c).find(r=>r[0]===n)||[])[1]||null;
+const qhTxt=c=>`Double progress ${c.quiet[0]-12}–${c.quiet[1]-12} pm`;
+const quiet=c=>{const h=new Date().getHours();return !!c&&!!c.quiet&&h>=c.quiet[0]&&h<c.quiet[1]};
+const KINDS={
+plant:{n:'Plant',title:'Tulsi',noun:'plant',desc:'Wilts if a phone is picked up',badT:'The plant is wilting',footW:'Wilting',save:'save the plant',idle:'Growing quietly',roles:['Seed','Water','Sun','Breeze','Soil','Bees','Moon','Dew']},
+puppy:{n:'Puppy',title:'Puppy',noun:'puppy',desc:'Wakes up and gets sad',badT:'The puppy is getting sad',footW:'Sad',save:'cheer up the puppy',idle:'Playing happily',roles:['Treats','Ball','Cuddles','Belly rubs','Walks','Toy','Blanket','Bath']},
+fire:{n:'Campfire',title:'Campfire',noun:'campfire',desc:'Starts to die out',badT:'The campfire is dying out',footW:'Fading',save:'keep the fire going',idle:'Crackling softly',roles:['Wood','Spark','Air','Stars','Stones','Songs','Stories','Marshmallows']}};
+const KORDER=['plant','puppy','fire'];
+const RCOL=['#9BE07A','#7FC4F0','#F4B860','#B89AE6','#F08A6C','#EEF5E9','#9BE07A','#7FC4F0'];
+const AVC=['#F4B860','#7FC4F0','#B89AE6','#A8B9AB','#9BE07A','#F08A6C'];
+const RICON={plant:['<path d="M12 21v-9M12 13c-4 0-6-3-6-6 4 0 6 3 6 6zm0-1c4 0 6-3 6-6-4 0-6 3-6 6z" stroke="#9BE07A" stroke-width="2" fill="none" stroke-linecap="round"/>','<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z" fill="#7FC4F0"/>','<circle cx="12" cy="12" r="4.5" fill="#F4B860"/><g stroke="#F4B860" stroke-width="2" stroke-linecap="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></g>'],
+puppy:['<path d="M6 9a2 2 0 1 1 3-2l6 6a2 2 0 1 1 2 3 2 2 0 1 1-3 2l-6-6a2 2 0 1 1-2-3z" fill="#F4B860"/>','<circle cx="12" cy="12" r="7" fill="#7FC4F0"/><path d="M6 10c4 2 8 2 12 0" stroke="#0E1A13" stroke-width="1.5" fill="none"/>','<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 5.5-7 10-7 10z" fill="#F08A6C"/>'],
+fire:['<rect x="3" y="13" width="18" height="5" rx="2.5" fill="#B07A45"/><rect x="5" y="8" width="14" height="5" rx="2.5" fill="#8A5A33"/>','<path d="M12 3c3 4 5 6 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z" fill="#F08A6C"/>','<path d="M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3" stroke="#7FC4F0" stroke-width="2" fill="none" stroke-linecap="round"/>']};
+const dayAgo=d=>Date.now()-d*86400000;
+const SAMPLE={stamps:{'brew-co':0,'courtyard':2,'chai-point':4,'saffron':1},mem:[{key:'s1',sample:true,date:dayAgo(2),cafe:'saffron',cafeName:'Saffron House',kind:'plant',mins:42,wilts:1,people:['You','Meera','Kabir'],group:'friends',done:true},{key:'s2',sample:true,date:dayAgo(9),cafe:'courtyard',cafeName:'The Courtyard Kitchen',kind:'puppy',mins:55,wilts:0,people:['You','Mom','Papa'],group:'family',done:true}]};
+const useSample=()=>LS.get('sample',true),demoSpeed=()=>LS.get('speed',true);
+const garden=()=>LS.get('garden',[]);
+const blooms=id=>garden().filter(g=>g.done&&g.cafe===id).length+(useSample()?SAMPLE.stamps[id]||0:0);
+const memories=()=>[...garden(),...(useSample()?SAMPLE.mem:[])].sort((a,b)=>b.date-a.date);
+
+/* ---------- the things a table can grow (live SVG) ---------- */
+const G={
+plant:{svg:`<ellipse cx="120" cy="250" rx="58" ry="6" fill="#000" opacity=".35"/><g class="sway"><g data-k="w"><path data-k="stem" fill="none" stroke-width="5" stroke-linecap="round"/>${[0,1,2,3,4,5,6,7].map(i=>`<path data-k="l${i}" d="M0 0C8-12 28-15 42-5C29 6 11 8 0 0Z"/>`).join('')}<g data-k="top"><g data-k="tip"><path d="M0 0C-3-8-10-12-14-12C-13-5-7 0 0 0Z" fill="#9BE07A"/><path d="M0 0C3-8 10-12 14-12C13-5 7 0 0 0Z" fill="#86CF66"/></g><g data-k="sp" stroke-linecap="round">${[[-22,-34],[0,-40],[22,-34]].map(([r,l])=>`<g transform="rotate(${r})"><path d="M0-4V${l}" stroke-width="6"/>${[-12,-20,-28].map(y=>`<circle cx="0" cy="${y}" r="4.2"/>`).join('')}</g>`).join('')}</g></g></g></g><path d="M80 200h80l-9 46H89z" fill="#C9784A"/><rect x="70" y="188" width="100" height="16" rx="6" fill="#DB8B5B"/><ellipse cx="120" cy="190" rx="44" ry="4" fill="#3B2A1D"/>`,
+up(q,p,w){const H=14+116*p,top=192-H;q.stem.setAttribute('d',`M120 192C118 ${192-H*.4} 122 ${192-H*.7} 120 ${top}`);q.stem.setAttribute('stroke',mix('#86CF66','#9C8E55',w));
+const F=[.18,.38,.56,.72],T=[.04,.18,.36,.54],S=[1,.95,.85,.72];
+for(let i=0;i<8;i++){const n=i>>1,s=ramp(p,T[n],T[n]+.12)*S[n];q['l'+i].setAttribute('transform',`translate(120 ${192-H*F[n]}) scale(${i%2?-1:1} 1) rotate(${-24+w*62}) scale(${s})`);q['l'+i].setAttribute('fill',mix(i%2?'#7CCB5E':'#9BE07A','#8C7B4A',w))}
+q.top.setAttribute('transform',`translate(120 ${top}) rotate(${w*70})`);q.tip.setAttribute('transform',`scale(${ramp(p,.02,.12)*(1-ramp(p,.82,.9))})`);
+q.sp.setAttribute('transform',`scale(${ramp(p,.8,1)})`);q.sp.setAttribute('stroke',mix('#A98BDB','#7D6D8A',w));q.sp.setAttribute('fill',mix('#B89AE6','#7D6D8A',w));q.w.setAttribute('transform',`rotate(${w*12} 120 192)`)}},
+puppy:{svg:`<ellipse cx="120" cy="226" rx="92" ry="20" fill="#2E4A38"/><ellipse cx="120" cy="222" rx="84" ry="14" fill="#36573F"/><g data-k="ball"><circle cx="198" cy="208" r="13" fill="#F4B860"/><path d="M186 204q12 8 24 0" stroke="#F08A6C" stroke-width="3" fill="none"/></g><g data-k="tail" class="wag"><g data-k="tw"><path d="M168 196C186 190 192 172 186 160" stroke="#E7B77A" stroke-width="9" fill="none" stroke-linecap="round"/></g></g><ellipse cx="134" cy="200" rx="50" ry="24" fill="#E7B77A"/><ellipse cx="126" cy="210" rx="30" ry="11" fill="#F3D3A5"/><ellipse cx="160" cy="217" rx="10" ry="7" fill="#D9A466"/><ellipse cx="104" cy="219" rx="10" ry="7" fill="#D9A466"/><g data-k="head"><g data-k="earL"><path d="M68 150C50 150 46 178 56 190C66 188 74 170 72 156Z" fill="#B07A45"/></g><circle cx="88" cy="170" r="30" fill="#E7B77A"/><g data-k="earR"><path d="M106 146C122 140 132 164 126 178C116 178 108 164 104 152Z" fill="#B07A45"/></g><ellipse cx="78" cy="184" rx="15" ry="11" fill="#F3D3A5"/><ellipse cx="70" cy="179" rx="5.5" ry="4.5" fill="#2A1C14"/><g data-k="eo" fill="#2A1C14"><circle cx="80" cy="164" r="4"/><circle cx="98" cy="165" r="4"/></g><g data-k="ec" stroke="#2A1C14" stroke-width="3" fill="none" stroke-linecap="round"><path d="M75 165q5 4 10 0"/><path d="M93 166q5 4 10 0"/></g><ellipse data-k="tongue" cx="80" cy="197" rx="5" ry="7" fill="#F08A6C"/></g><g data-k="hearts" fill="#F08A6C">${[[60,120,0],[150,110,.8],[110,96,1.6]].map(([x,y,d])=>`<path class="float" style="animation-delay:${d}s" d="M${x} ${y}c-6-8-16-2-10 6l10 9 10-9c6-8-4-14-10-6z"/>`).join('')}</g>`,
+up(q,p,w){const a=ramp(p,.12,.32)*(1-.7*w);q.head.setAttribute('transform',`translate(${(1-a)*10} ${(1-a)*24}) rotate(${(1-a)*-8} 88 200)`);q.eo.style.opacity=a>.5?1:0;q.ec.style.opacity=a>.5?0:1;q.earL.setAttribute('transform',`rotate(${w*-25} 70 154)`);q.earR.setAttribute('transform',`rotate(${w*25} 106 148)`);q.tongue.style.opacity=ramp(p,.6,.7)*(1-w);q.tail.classList.toggle('wag',p>.3&&w<.4);q.tail.style.animationDuration=(1.1-.8*p).toFixed(2)+'s';q.tw.setAttribute('transform',`rotate(${w*60} 170 196)`);q.ball.style.opacity=ramp(p,.75,.85);q.hearts.style.opacity=ramp(p,.95,1)}},
+fire:{svg:`<defs><radialGradient id="mfgl"><stop offset="0" stop-color="#F4B860" stop-opacity=".85"/><stop offset="1" stop-color="#F4B860" stop-opacity="0"/></radialGradient></defs><circle data-k="glow" cx="120" cy="185" r="115" fill="url(#mfgl)"/><g data-k="smoke" fill="none" stroke="#8B958D" stroke-width="6" stroke-linecap="round"><path class="rise" d="M110 160q-10-20 0-40t0-40"/><path class="rise d2" d="M132 166q10-20 0-40t0-40"/></g><g class="flick"><g transform="translate(120 205)"><g data-k="fl"><path d="M0 0C-42-8-34-62 0-118C34-62 42-8 0 0Z" fill="#F08A6C"/><path d="M0 0C-30-6-24-46 0-86C24-46 30-6 0 0Z" fill="#F4B860"/><path d="M0 0C-16-4-12-26 0-50C12-26 16-4 0 0Z" fill="#FFF1C9"/></g></g></g><g data-k="sp" fill="#F4B860">${[[100,150,0],[140,140,.6],[118,128,1.2],[132,160,1.8],[108,118,2.4]].map(([x,y,d])=>`<circle class="spark" cx="${x}" cy="${y}" r="2.5" style="animation-delay:${d}s"/>`).join('')}</g><g fill="#7A4B2A"><rect x="60" y="196" width="120" height="16" rx="8" transform="rotate(-12 120 204)"/><rect x="60" y="196" width="120" height="16" rx="8" transform="rotate(12 120 204)"/></g><g fill="#4D5A50">${[60,84,108,132,156,180].map((x,i)=>`<ellipse cx="${x}" cy="${224+(i%2)*3}" rx="14" ry="8"/>`).join('')}</g>`,
+up(q,p,w){q.fl.setAttribute('transform',`scale(${.12+.88*p*(1-.75*w)})`);q.glow.style.opacity=(.1+.6*p)*(1-.8*w);q.sp.style.opacity=ramp(p,.25,.4)*(1-w);q.smoke.style.opacity=w*.9}}};
+function makeGrow(el,kind){kind=G[kind]?kind:'plant';el.innerHTML=`<svg viewBox="0 0 240 260" role="img" aria-label="${KINDS[kind].title}">${G[kind].svg}</svg>`;const q={};el.querySelectorAll('[data-k]').forEach(n=>q[n.dataset.k]=n);const f=(p,w)=>G[kind].up(q,cl(p),cl(w));f.kind=kind;return f}
+const growCache={};function grow(sel,kind,p,w){let f=growCache[sel];if(!f||f.kind!==(G[kind]?kind:'plant'))f=growCache[sel]=makeGrow($(sel),kind);f(p,w)}
+
+/* ---------- me, state ---------- */
+const qs=new URLSearchParams(location.search);
+const IN_CLAUDE=/claudeusercontent|claude\.ai|claude\.site/.test(location.hostname)||!!(window.claude&&typeof window.claude.use==='function');
+const BROKERS=qs.get('broker')?[qs.get('broker')]:['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+const ME={id:LS.get('id')||rid(12,'abcdefghijkmnpqrstuvwxyz23456789'),name:LS.get('name','')};LS.set('id',ME.id);
+const L={status:'down',vote:null,ordered:false,ready:false,manualUp:false};
+let MODE=null,CODE=null,ST=null,CUR=null,PREV=[],DEMO=qs.get('demo')==='1',HB=null,lastState=0,JOINED=false,PHOTO=null,AFTER_NAME=null,LAST_CAFE=CAFES[0],SAVED=null;
+const base=()=>'mehfil/v1/'+CODE;
+const TABS={'s-home':'home','s-cafes':'cafes','s-garden':'garden','s-profile':'profile'};
+const FLOW=['s-wait','s-gjoin','s-lobby','s-vote','s-order','s-down','s-session','s-photo','s-paused','s-bloom','s-gbloom','s-ended','s-name','s-welcome'];
+function show(id){if(CUR===id)return;if(CUR&&CUR!=='s-wait')PREV.push(CUR);CUR=id;$$('.scr').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0);$('#nav').hidden=!TABS[id];$$('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===TABS[id]));if(id!=='s-scan')stopScan();if(!['s-session','s-gbloom'].includes(id))overlay('');if(id!=='s-session')$('#demo').classList.remove('on')}
+function back(){let p=null,x;while((x=PREV.pop())){if(x!==CUR&&!FLOW.includes(x)){p=x;break}}CUR=null;go(p?TABS[p]||p.slice(2):'home')}
+function go(v){const f={home:renderHome,cafes:renderCafes,garden:renderGarden,profile:renderProfile,cafe:()=>openCafe(LAST_CAFE),scan:()=>openScan(SCAN.cafe),cards:renderCards}[v];(f||renderHome)()}
+
+/* ---------- network: MQTT over secure WebSocket; the host phone is the source of truth ---------- */
+const NET={c:null,bi:0,on:null,
+connect(i){return new Promise((res,rej)=>{if(!window.mqtt)return rej(new Error('nolib'));let c;try{c=mqtt.connect(BROKERS[i],{clientId:'mf_'+rid(10,'abcdefghijkmnpqrstuvwxyz0123456789'),keepalive:20,reconnectPeriod:2500,connectTimeout:6000,clean:true})}catch(e){return rej(e)}
+const to=setTimeout(()=>{try{c.end(true)}catch(e){}rej(new Error('timeout'))},7000);
+c.once('connect',()=>{clearTimeout(to);this.c=c;this.bi=i;c.on('message',(t,b)=>{let o=null;try{const s=b.toString();o=s?JSON.parse(s):null}catch(e){return}this.on&&this.on(t,o)});c.on('offline',()=>toast('Connection lost, reconnecting…'));res(i)});c.on('error',()=>{})})},
+async any(){for(let i=0;i<BROKERS.length;i++){try{return await this.connect(i)}catch(e){}}throw new Error('noconn')},
+sub(t){this.c&&this.c.subscribe(t,{qos:0})},
+pub(t,o,r){if(this.c&&this.c.connected)this.c.publish(t,o==null?'':JSON.stringify(o),{qos:0,retain:!!r})},
+close(){try{this.c&&this.c.end(false)}catch(e){}this.c=null;this.on=null}};
+function sendMe(){if(MODE==='guest'&&JOINED&&NET.c)NET.pub(base()+'/m/'+ME.id,{id:ME.id,name:ME.name,vote:L.vote,ordered:L.ordered,ready:L.ready,status:L.status})}
+function act(a){a={...a,id:ME.id,name:ME.name};if(MODE==='guest')NET.pub(base()+'/a',a);else if(E.st){E.act(a);E.tick()}}
+
+/* ---------- engine: runs on the host phone (or locally for a demo table) ---------- */
+const E={st:null,mem:{},order:[],timer:null,pubT:0,last:0,solo:false,dirty:false,phT:0,
+init(cafe,table,solo){this.solo=solo;this.mem={};this.order=[];const now=Date.now();
+this.st={v:2,code:CODE,cafe:{id:cafe.id,name:cafe.name,quiet:cafe.quiet,close:cafe.close},table,group:'friends',phase:'lobby',speed:demoSpeed()?'demo':'real',kind:null,progress:0,wilt:0,wilts:0,bad:false,together:0,pause:null,calls:[],billUsed:false,ms:0,lit:null,reward:null,start:0,end:0,host:ME.name,rate:0};
+this.up({id:ME.id,name:ME.name,host:true});this.last=now;this.phT=now;clearInterval(this.timer);this.timer=setInterval(()=>this.tick(),250);
+if(solo)['Riya','Kabir','Zoya'].forEach((n,i)=>setTimeout(()=>{if(this.solo&&this.st&&this.st.phase==='lobby')this.up({id:'bot'+i,name:n,bot:true})},900+i*1100));this.tick()},
+up(o){const now=Date.now();if(!o||typeof o.id!=='string'||o.id.length>40)return;let m=this.mem[o.id];
+if(!m){if(this.order.length>=8)return;m=this.mem[o.id]={id:o.id,name:'Guest',vote:null,ordered:false,ready:false,status:'down',seen:now,upSince:0,rawDown:0,role:null,host:!!o.host,bot:!!o.bot,nophone:!!o.nophone,upTill:0};this.order.push(o.id);if(this.st.kind)this.assignRoles()}
+if(typeof o.name==='string'&&o.name.trim())m.name=o.name.trim().slice(0,20);if(KORDER.includes(o.vote))m.vote=o.vote;if(o.ordered!=null)m.ordered=!!o.ordered;if(o.ready!=null)m.ready=!!o.ready;if(['down','up','away'].includes(o.status))m.status=o.status;m.seen=now},
+assignRoles(){let i=0;for(const id of this.order){const m=this.mem[id];if(m.nophone){m.role=null;m.phone=0}else{m.role=KINDS[this.st.kind].roles[i%8];m.phone=++i}}},
+tick(){const now=Date.now(),dt=Math.min(now-this.last,1000),st=this.st;if(!st)return;this.last=now;
+this.up({id:ME.id,name:ME.name,vote:L.vote,ordered:L.ordered,ready:L.ready,status:L.status,host:true});
+for(const id of[...this.order]){const m=this.mem[id];if(m.bot||m.host||m.nophone)continue;const gone=now-m.seen;if((st.phase==='lobby'&&gone>15000)||gone>90000){delete this.mem[id];this.order=this.order.filter(x=>x!==id)}}
+const since=now-this.phT,paused=!!(st.pause||st.calls.length);
+this.order.forEach((id,i)=>{const m=this.mem[id];if(m.bot){m.status=now<m.upTill?'up':'down';if(st.phase==='vote'&&since>1200+i*900)m.vote=['plant','puppy','plant'][i%3];if(st.phase==='order'&&since>2000+i*1500)m.ordered=true;m.ready=true}
+if(m.nophone){m.status='down';m.ordered=true;m.ready=true}
+m.rawDown=m.status==='down'?(m.rawDown||now):0;
+let e=m.status;if(!m.bot&&!m.host&&!m.nophone&&now-m.seen>7000)e='away';if(paused)e='free';m.eff=e;m.upSince=(e==='up'||e==='away')?(m.upSince||now):0});
+if(st.phase==='session'){
+if(st.pause&&now>st.pause.until)st.pause=null;
+if(st.pause&&st.pause.kind==='bill'){const o=this.mem[st.pause.id];if(!o)st.pause=null;else{if(o.status!=='down')st.pause.up=1;if(st.pause.up&&o.rawDown&&now-o.rawDown>3000)st.pause=null}}
+st.calls=st.calls.filter(c=>{const o=this.mem[c.id];if(!o)return false;if(o.status!=='down')c.up=1;return!(c.up&&o.rawDown&&now-o.rawDown>3000)});
+const demo=st.speed==='demo',dur=demo?180000:2700000,wMs=demo?12000:45000,rMs=demo?8000:30000,mult=!demo&&quiet(st.cafe)?2:1,ps=!!(st.pause||st.calls.length);
+const bad=this.order.some(id=>{const m=this.mem[id];return m.upSince&&now-m.upSince>5000});
+if(!ps){st.together+=dt;if(bad){if(!st.bad)st.wilts++;st.wilt=cl(st.wilt+dt/wMs);if(st.wilt>=1)st.progress=cl(st.progress-dt/dur*.5)}else if(st.wilt>0)st.wilt=cl(st.wilt-dt/rMs);else st.progress=cl(st.progress+dt/dur*mult)}
+st.bad=!ps&&bad;st.rate=mult/dur;
+const k=Math.floor(st.progress*4+1e-6);if(k>st.ms&&k<4){st.ms=k;st.lit={n:k,until:now+10000}}if(st.progress>=1)this.bloom()}
+const s=this.snap();onState(s);if(MODE==='host'&&(this.dirty||now-this.pubT>700)){this.pubT=now;this.dirty=false;NET.pub(base()+'/s',s,true)}},
+snap(){const now=Date.now();return{...this.st,t:now,members:this.order.map(id=>{const m=this.mem[id];return{id:m.id,name:m.name,host:m.host,bot:m.bot,nophone:m.nophone,vote:m.vote,ordered:m.ordered,ready:m.ready,eff:m.eff||m.status,role:m.role,phone:m.phone,warn:m.upSince?now-m.upSince:0}})}},
+act(a){const st=this.st,now=Date.now();if(!st||!a||typeof a.t!=='string'||!this.mem[a.id])return;const nm=String(a.name||'').slice(0,20),ses=st.phase==='session';
+if(a.t==='photo'&&ses&&!st.pause)st.pause={kind:'photo',id:a.id,name:nm,since:now,until:now+120000};
+if(a.t==='photoEnd'&&st.pause&&st.pause.kind==='photo')st.pause=null;
+if(a.t==='bill'&&ses&&!st.billUsed&&!st.pause){st.pause={kind:'bill',id:a.id,name:nm,since:now,until:now+120000};st.billUsed=true}
+if(a.t==='billEnd'&&st.pause&&st.pause.kind==='bill'&&(st.pause.id===a.id||a.id===ME.id))st.pause=null;
+if(a.t==='call'&&ses&&!st.calls.some(c=>c.id===a.id))st.calls.push({id:a.id,name:nm,since:now});
+if(a.t==='callEnd')st.calls=st.calls.filter(c=>c.id!==a.id&&!(a.id===ME.id&&c.id===a.of));
+this.dirty=true},
+phase(p){this.st.phase=p;this.phT=Date.now();this.dirty=true},
+toOrder(){const t={};this.order.forEach(id=>{const v=this.mem[id].vote;if(v)t[v]=(t[v]||0)+1});this.st.kind=KORDER.reduce((b,k)=>(t[k]||0)>(t[b]||0)?k:b,'plant');this.assignRoles();this.phase('order')},
+begin(){const st=this.st,now=Date.now();Object.assign(st,{start:now,progress:0,wilt:0,wilts:0,ms:0,together:0,pause:null,calls:[],lit:{n:0,until:now+(st.speed==='demo'?10000:60000)}});this.phase('session')},
+bloom(){const st=this.st,c=cafeById(st.cafe.id),n=blooms(c.id)+1,nx=nextOf(c,n);Object.assign(st,{progress:1,wilt:0,end:Date.now(),reward:{n,code:'MF-'+rid(4),text:rewardAt(c,n),next:nx&&{k:nx[0],s:nx[3]}}});this.phase('bloom')},
+end(){if(!this.st)return;this.st.end=Date.now();this.phase('ended');this.tick();clearInterval(this.timer);if(MODE==='host')setTimeout(()=>NET.pub(base()+'/s',null,true),1500)},
+stop(){clearInterval(this.timer);this.timer=null;if(MODE==='host'&&this.st)NET.pub(base()+'/s',null,true);this.st=null}};
+
+/* ---------- motion sensor: is my phone flat on the table? ---------- */
+const SEN={have:false,flat:true,move:0};
+function onOri(e){if(e.beta==null||e.gamma==null)return;SEN.have=true;const b=Math.abs(e.beta),g=Math.abs(e.gamma);SEN.flat=(b<20||b>160)&&g<20}
+function onMot(e){const a=e.acceleration;if(a&&a.x!=null&&Math.hypot(a.x,a.y||0,a.z||0)>1.6)SEN.move=Date.now()}
+function listen(){window.addEventListener('deviceorientation',onOri);window.addEventListener('devicemotion',onMot)}listen();
+async function askMotion(){try{if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function')await DeviceOrientationEvent.requestPermission()}catch(e){}try{if(window.DeviceMotionEvent&&typeof DeviceMotionEvent.requestPermission==='function')await DeviceMotionEvent.requestPermission()}catch(e){}listen()}
+let upT=0,dnT=0;
+setInterval(()=>{const now=Date.now(),raw=L.manualUp||(SEN.have&&(!SEN.flat||now-SEN.move<700));let ns=L.status;
+if(document.hidden)ns='away';else if(raw){dnT=0;upT=upT||now;if(now-upT>900)ns='up'}else{upT=0;dnT=dnT||now;if(now-dnT>1200||L.status==='away')ns='down'}
+if(ns!==L.status){L.status=ns;sendMe();if(ST&&MODE==='guest'&&JOINED)onState(ST)}},200);
+let WL=null,NS=null;
+async function keepAwake(){try{if(navigator.wakeLock){WL=await navigator.wakeLock.request('screen');return}}catch(e){}try{if(window.NoSleep){NS=NS||new NoSleep();await NS.enable()}}catch(e){}}
+function releaseAwake(){try{WL&&WL.release()}catch(e){}WL=null;try{NS&&NS.disable()}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){L.status='away';sendMe()}else if(ST&&['down','session'].includes(ST.phase))keepAwake()});
+async function getReady(){await askMotion();keepAwake();L.ready=true;L.status='down';sendMe()}
+
+/* ---------- table QR scanner (real camera when allowed, demo table otherwise) ---------- */
+const SCAN={stream:null,timer:0,cafe:null,found:null};
+function loadJsQR(){return new Promise(r=>{if(window.jsQR)return r(true);const s=document.createElement('script');s.src='lib/jsQR.js';s.onload=()=>r(true);s.onerror=()=>r(false);document.head.appendChild(s)})}
+function stopScan(){clearInterval(SCAN.timer);SCAN.timer=0;if(SCAN.stream){SCAN.stream.getTracks().forEach(t=>t.stop());SCAN.stream=null}$('#scCam').classList.remove('live')}
+function parseScan(txt){try{const u=new URL(txt,location.href),t=u.searchParams.get('table'),j=u.searchParams.get('t');if(t){const m=t.match(/^([a-z-]+)-(\d{1,3})$/);if(m&&CAFES.some(c=>c.id===m[1]))return{table:+m[2],cafe:cafeById(m[1])}}if(j&&/^[A-Z0-9]{4}$/i.test(j))return{join:j.toUpperCase(),b:parseInt(u.searchParams.get('b'),10)}}catch(e){}return null}
+function showFound(f){SCAN.found=f;$('#scFoundT').textContent=f.join?`Found: table ${f.join}`:`Found: Table ${f.table} · ${f.cafe.name}`;$('#scFoundS').textContent=f.join?'A friend’s table · tap to join':(f.demo?'Demo table · tap to continue':'Tap to continue');$('#scFound').hidden=false;buzz(30)}
+function scanScreen(cafe){SCAN.cafe=cafe||null;SCAN.found=null;$('#scFound').hidden=true;$('#scCodeRow').hidden=true;$('#scHint').textContent='You will find it on the table card or menu stand.';$('#scQr').innerHTML=qrSvg('mehfil');show('s-scan')}
+function openFound(f){scanScreen(f.cafe);showFound(f)}
+async function openScan(cafe){scanScreen(cafe);
+const sim=()=>setTimeout(()=>{if(CUR==='s-scan'&&!SCAN.found)showFound({table:7,cafe:SCAN.cafe||CAFES[0],demo:true})},1800);
+if(IN_CLAUDE||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return sim();
+try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});if(CUR!=='s-scan'){s.getTracks().forEach(t=>t.stop());return}SCAN.stream=s;const v=$('#scVid');v.srcObject=s;await v.play();$('#scCam').classList.add('live');$('#scHint').textContent='Point the camera at the table card.'}catch(e){$('#scHint').textContent='Camera not available, so here is a demo table.';return sim()}
+const det='BarcodeDetector' in window?new BarcodeDetector({formats:['qr_code']}):null;if(!det)await loadJsQR();
+const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true}),v=$('#scVid');
+SCAN.timer=setInterval(async()=>{if(SCAN.found||!v.videoWidth)return;let txt=null;try{if(det){const r=await det.detect(v);txt=r[0]&&r[0].rawValue}else if(window.jsQR){const w=480,h=Math.round(v.videoHeight*w/v.videoWidth);cv.width=w;cv.height=h;cx.drawImage(v,0,0,w,h);const r=jsQR(cx.getImageData(0,0,w,h).data,w,h,{inversionAttempts:'dontInvert'});txt=r&&r.data}}catch(e){}
+if(txt){const f=parseScan(txt);if(f)showFound(f)}},300)}
+
+/* ---------- flows ---------- */
+function resetLocal(){Object.assign(L,{status:'down',vote:null,ordered:false,ready:false,manualUp:false});ST=null;JOINED=false;PHOTO=null;SAVED=null}
+function leave(){if(E.st)E.stop();NET.close();clearInterval(HB);HB=null;releaseAwake();MODE=null;CODE=null;resetLocal();try{if(location.search&&history.replaceState)history.replaceState(null,'',location.pathname+(qs.get('broker')?'?broker='+encodeURIComponent(qs.get('broker')):''))}catch(e){}}
+function home(){leave();PREV=[];renderHome()}
+function wait(t,sub='',btns=[]){grow('#waitGrow','plant',.45,0);$('#wTxt').textContent=t;$('#wSub').textContent=sub;$('#wBtns').innerHTML=btns.map((b,i)=>`<button class="btn ${i?'s':'p'}" data-w="${i}">${esc(b[0])}</button>`).join('');$('#wBtns').onclick=e=>{const b=e.target.closest('[data-w]');if(b)btns[+b.dataset.w][1]()};show('s-wait')}
+function noLive(){wait('Live tables need the hosted link',IN_CLAUDE?'This preview can’t connect phones to each other. Open the hosted Mehfil link on each phone, or try a table with pretend friends here.':'Couldn’t reach the connection server. Check the internet and try again, or try a table with pretend friends.',[['Try with pretend friends',()=>{const c=SCAN.found&&SCAN.found.cafe||CAFES[0];leave();soloStart(c,7)}],['Back home',home]])}
+function needName(next){if(ME.name)return next();AFTER_NAME=next;$('#nIn').value='';show('s-name');setTimeout(()=>$('#nIn').focus(),50)}
+function soloStart(c,table){resetLocal();MODE='solo';CODE='DEMO'+rid(2);E.init(c,table||7,true)}
+async function hostStart(c,table){resetLocal();MODE='host';CODE=rid(4);wait('Setting up your table…','Connecting takes a few seconds.');if(IN_CLAUDE)return noLive();try{await NET.any()}catch(e){return noLive()}if(MODE!=='host')return;
+NET.on=(t,o)=>{if(!o||!E.st)return;if(t===base()+'/a')E.act(o);else if(t.startsWith(base()+'/m/')&&o.id!==ME.id&&!/^(bot|np)/.test(o.id))E.up({...o,host:false,bot:false,nophone:false})};NET.sub(base()+'/m/+');NET.sub(base()+'/a');E.init(c,table,false)}
+async function guestFind(code,pref){resetLocal();MODE='guest';CODE=code;wait('Finding your table…','Hold on a moment.');if(IN_CLAUDE)return noLive();
+const order=pref!=null&&!isNaN(pref)&&BROKERS[pref]?[pref]:BROKERS.map((_,i)=>i);let any=false;
+for(const i of order){try{await NET.connect(i);any=true}catch(e){continue}
+const ok=await new Promise(res=>{let f=false;NET.on=(t,o)=>{if(t!==base()+'/s')return;if(o&&!f){if(Date.now()-o.t>120000)return;f=true;res(true)}if(f)gotState(o)};NET.sub(base()+'/s');setTimeout(()=>{if(!f)res(false)},6000)});
+if(ok)return showGuestJoin();NET.close()}
+if(MODE!=='guest')return;wait(any?'No table called '+code:'Couldn’t connect',any?'Check the code, or ask the host to show their QR again.':'Check your internet connection and try again.',[['Try again',()=>guestFind(code,null)],['Back home',home]])}
+function showGuestJoin(){const h=ST.members.find(m=>m.host)||{name:ST.host||'Your host'};$('#gjAv').textContent=(h.name||'?')[0].toUpperCase();$('#gjT').textContent=`${h.name} invited you to Table ${ST.table}`;$('#gjS').textContent=`${ST.cafe.name} · No download needed`;grow('#gjGrow','plant',.42,0);$('#gjIn').value=ME.name;show('s-gjoin')}
+function gotState(o){if(MODE!=='guest')return;if(!o){if(ST&&!['bloom','ended'].includes(ST.phase)){ST={...ST,phase:'ended',closed:true};if(JOINED)onState(ST)}return}lastState=Date.now();ST=o;if(JOINED)onState(o)}
+setInterval(()=>{if(MODE==='guest'&&JOINED&&ST){if(Date.now()-lastState>9000&&!['bloom','ended'].includes(ST.phase))toast('Lost the table, reconnecting…');onState(ST)}},1000);
+function appBase(){return location.href.split(/[?#]/)[0]}
+function joinLink(){return`${appBase()}?t=${CODE}&b=${NET.bi}`+(qs.get('broker')?'&broker='+encodeURIComponent(qs.get('broker')):'')}
+
+/* ---------- render: table phases ---------- */
+const avc=i=>AVC[Math.max(0,i)%AVC.length];
+const avEl=(m,i)=>`<span class="av" style="background:${avc(i)}">${esc((m.name||'?')[0].toUpperCase())}</span>`;
+const nm=m=>m.id===ME.id?'You':m.name;
+const isHost=()=>MODE==='host'||MODE==='solo';
+const hostName=s=>(s.members.find(m=>m.host)||{}).name||s.host||'The host';
+function onState(s){ST=s;({lobby:rLobby,vote:rVote,order:rOrder,down:rDown,session:rSession,bloom:rBloom,ended:rEnded})[s.phase]?.(s)}
+function rLobby(s){if(CUR!=='s-lobby'){$('#lQr').hidden=MODE!=='host';$('#lSolo').hidden=MODE!=='solo';if(MODE==='host'){$('#lQrSvg').innerHTML=qrSvg(joinLink());$('#lLink').textContent=`Table code ${CODE} · tap to copy the link`}$('#lNpRow').hidden=true;show('s-lobby')}
+const h=isHost();$('#lEye').textContent=`Table ${s.table} · ${s.cafe.name}`;$('#lT').textContent=h?'Invite your table':'You’re at the table';$('#lS').textContent=h?(MODE==='solo'?'A demo table on this phone.':'Friends scan this to join. No app needed.'):`Waiting for ${hostName(s)} to start.`;
+const w=s.members.map((m,i)=>`<div class="wr">${avEl(m,i)}<b>${esc(m.name)}${m.id===ME.id?' (you)':''}</b><span class="st ${m.host?'h':''}">${m.host?'Host':m.nophone?'No phone, that’s fine':'Joined in browser'}</span></div>`).join('');if($('#lWho').innerHTML!==w)$('#lWho').innerHTML=w;
+$('#lNoPh').hidden=!h;$('#lGroup').hidden=!h;$('#lGo').hidden=!h;$('#lWait').hidden=h;$('#lWait').textContent=`${s.members.length} at the table. ${hostName(s)} starts when everyone’s in.`;$$('#lSeg button').forEach(b=>b.classList.toggle('on',b.dataset.g===s.group))}
+let VOPTS=false;
+function rVote(s){if(!VOPTS){$('#vOpts').innerHTML=KORDER.map(k=>`<button class="op" data-v="${k}"><div class="art"><div class="grow" data-g="${k}"></div></div><div class="row sp"><b>${KINDS[k].n}</b><span class="win" hidden>Winning</span></div><span class="small">${KINDS[k].desc}</span><span class="vot"></span></button>`).join('');$$('#vOpts [data-g]').forEach(el=>makeGrow(el,el.dataset.g)(el.dataset.g==='plant'?.45:.6,0));VOPTS=true}
+show('s-vote');const t={};KORDER.forEach(k=>t[k]=s.members.filter(m=>m.vote===k));const lead=KORDER.reduce((b,k)=>t[k].length>t[b].length?k:b,'plant'),any=s.members.some(m=>m.vote);
+KORDER.forEach(k=>{const el=$(`.op[data-v="${k}"]`),n=t[k].length;el.classList.toggle('on',L.vote===k);el.classList.toggle('lead',any&&k===lead);el.querySelector('.win').hidden=!(any&&k===lead);const vh=t[k].map(m=>`<i style="background:${avc(s.members.indexOf(m))}"></i>`).join('')+`<span>${n} ${n===1?'vote':'votes'}</span>`;if(el.querySelector('.vot').innerHTML!==vh)el.querySelector('.vot').innerHTML=vh});
+$('#vGo').hidden=!isHost();$('#vGo').textContent=`${KINDS[lead].n} it is`;$('#vWait').hidden=isHost();$('#vWait').textContent=L.vote?`Voted. ${hostName(s)} picks when everyone has voted.`:'Tap one to vote.'}
+const CHK='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12 5 5 9-10"/></svg>',CLK='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+function rOrder(s){show('s-order');const h=s.members.map((m,i)=>`<div class="wr">${avEl(m,i)}<b>${esc(m.name)}${m.id===ME.id?' (you)':''}</b><span class="st ${m.ordered?'ok':'wt'}">${m.ordered?CHK+'Ordered':CLK+'Still choosing…'}</span></div>`).join('');if($('#oList').innerHTML!==h)$('#oList').innerHTML=h;
+const b=$('#oGo');if(isHost()){b.textContent='We’ve ordered, start';b.className='btn p push'}else{b.textContent=L.ordered?'Ordered. Waiting for the others':'I’ve ordered';b.className=L.ordered?'btn s push':'btn p push'}}
+function rDown(s){show('s-down');const ph=s.members.filter(m=>!m.nophone);
+const pv=ph.slice(0,4).map((m,i)=>`${i?'<span class="dash"></span>':''}<span class="ph"><svg viewBox="0 0 24 24">${(RICON[s.kind]||[])[i]||'<circle cx="12" cy="12" r="5" fill="'+RCOL[i]+'"/>'}</svg></span>`).join('');if($('#dPhones').innerHTML!==pv)$('#dPhones').innerHTML=pv;
+const np=s.members.filter(m=>m.nophone).map(m=>m.name);const rh=ph.map((m,i)=>`<div class="rl"><i style="background:${RCOL[i]}"></i><span>Phone ${i+1} · ${esc(m.role||'')}</span><span class="${m.id===ME.id?'me':'mute'}">${esc(m.name)}${m.id===ME.id?' (you)':''}</span></div>`).join('')+(np.length?`<p class="small">${esc(np.join(', '))} ${np.length>1?'join':'joins'} without a phone.</p>`:'');if($('#dRoles').innerHTML!==rh)$('#dRoles').innerHTML=rh;
+const b=$('#dGo');if(isHost()){b.textContent='Start growing';b.className='btn p push'}else{b.textContent=L.ready?'Ready. Phone down, please':'I’m ready';b.className=L.ready?'btn s push':'btn p push'}
+$('#dNote').textContent=isHost()?`${s.members.filter(m=>m.ready).length} of ${s.members.length} ready`:!L.ready?'On iPhone, tap Allow when asked about motion.':`Waiting for ${hostName(s)} to start.`}
+let LITKEY=0;
+function rSession(s){const K=KINDS[s.kind],now=s.t,me=s.members.find(m=>m.id===ME.id)||{};
+const where=`Table ${s.table} · ${s.cafe.name}`,tm=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});$('#sWhere').textContent=where;$$('.sWhere').forEach(e=>e.textContent=where);$('#clk').textContent=tm;$$('.clk2').forEach(e=>e.textContent=tm);
+if(s.pause&&s.pause.kind==='photo')return rPhoto(s);
+if(s.pause||s.calls.length)return rPaused(s);
+show('s-session');if(!L.ready)overlay('ready',`<h2>Join the session</h2><p class="mute">Tap below, then put your phone flat on the table. On iPhone, allow motion access when asked.</p><button class="btn p" data-o="ready">I’m ready</button>`);else overlay('');
+grow('#sGrow',s.kind,s.progress,s.wilt);
+const lifted=s.members.filter(m=>m.warn>0&&m.id!==ME.id),bad=lifted.filter(m=>m.warn>5000),mine=L.ready&&L.status!=='down',myW=me.warn||0;
+const lit=s.lit&&now<s.lit.until,warm=s.bad||(mine&&myW>5000);let banner=null;
+if(mine)banner={i:s.members.indexOf(me),n:'You',t:'You picked up your phone',s:myW<=5000?`Put it back within ${Math.max(1,Math.ceil((5000-myW)/1000))} s to ${K.save}`:`Put it back on the table to ${K.save}`};
+else if(lifted.length){const f=bad[0]||lifted[0];banner={i:s.members.indexOf(f),n:f.name,t:`${lifted.map(nm).join(' and ')} picked up ${lifted.length>1?'their phones':'their phone'}`,s:bad.length?`Put it back on the table to ${K.save}`:`Put it back within ${Math.max(1,Math.ceil((5000-f.warn)/1000))} s to ${K.save}`}}
+$('#sBan').hidden=!banner;if(banner){$('#sBanAv').textContent=(banner.n||'?')[0].toUpperCase();$('#sBanAv').style.background=avc(banner.i);$('#sBanT').textContent=banner.t;$('#sBanS').textContent=banner.s}
+const ses=$('#s-session');ses.classList.toggle('warm',!!warm);ses.classList.toggle('lit',!!(lit||banner||s.wilt>0));ses.classList.toggle('lg',!!(lit&&!warm&&!banner&&!(s.wilt>0)));
+let title=K.idle,sub='',pill='',showBar=false,foot='';
+if(warm){title=K.badT;sub='It recovers as soon as the phone is back on the table.';showBar=true;const ws=Math.max(0,...bad.map(m=>m.warn-5000),mine?myW-5000:0);foot=`${K.footW} for ${mmss(ws)}`}
+else if(s.wilt>0){title='Recovering…';sub='All phones are down. Give it a moment.';showBar=true}
+else if(lit){pill=s.lit.n?`Milestone ${s.lit.n} of 4`:'Session started';title=togetherTxt(s.together);showBar=true;sub=`Screens go ${s.lit.n?'dark again':'dark'} in ${Math.max(1,Math.ceil((s.lit.until-now)/1000))} s`;if(s.lit.until!==LITKEY){LITKEY=s.lit.until;buzz(40)}}
+else{const left=((s.ms+1)/4-s.progress)/(s.rate||1/180000);sub=s.ms>=3?'Almost in full bloom':`Next milestone in ${left>90000?Math.round(left/60000)+' min':Math.max(5,Math.round(left/5000)*5)+' s'}`}
+$('#sPill').hidden=!pill;$('#sPill').textContent=pill;$('#sT').textContent=title;$('#sS').textContent=sub;$('#sBar').hidden=!showBar;$('#sBarI').style.width=(s.progress*100).toFixed(1)+'%';$('#sFoot').hidden=!foot;$('#sFoot').textContent=foot;
+$('#sActs').hidden=!mine;$('#sActBill').hidden=s.billUsed;$('#sChips').hidden=!!warm||mine;
+$('#cBill').disabled=s.billUsed;$('#cBillT').textContent=s.billUsed?'Bill paid':'Pay bill';
+$('#sDemo').hidden=!(MODE==='solo'||(MODE==='host'&&DEMO));$('#dBot').hidden=MODE!=='solo';$('#dEnd').hidden=!isHost();$('#dMe').textContent=L.manualUp?'I put my phone down':'I pick up my phone'}
+function rPhoto(s){show('s-photo');const K=KINDS[s.kind];$('#phPill').textContent=`${K.n} paused`;$('#phT').textContent=`Photo moment · ${mmss(s.pause.until-s.t)} left`;$('#phS').textContent=`The ${K.noun} pauses for 2 minutes. Take your food pictures and a group selfie.`;$('#phImg').hidden=!PHOTO;if(PHOTO&&$('#phImg').getAttribute('src')!==PHOTO)$('#phImg').src=PHOTO;$('#phTake').textContent=PHOTO?'Retake group photo':'Take group photo'}
+const ICB='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F4B860" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>',ICP='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F4B860" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>';
+function rPaused(s){show('s-paused');const K=KINDS[s.kind];grow('#pGrow',s.kind,s.progress,0);const b=$('#pGo');
+if(s.pause&&s.pause.kind==='bill'){const p=s.pause,mine=p.id===ME.id;$('#pT').textContent='Paused for paying the bill';$('#pTime').textContent=mmss(p.until-s.t);$('#pS').textContent=`${mine?'You are':p.name+' is'} paying. The pause lasts up to 2 minutes, once per session, and everyone at the table can see it.`;if($('#pIcon').innerHTML!==ICB)$('#pIcon').innerHTML=ICB;$('#pTipT').textContent='Pay by UPI or card, then put the phone back down.';$('#pTipS').textContent=`Your café reward unlocks when the ${K.noun} ${s.kind==='plant'?'blooms':'is full'}. Show the code at billing.`;b.textContent='Done paying, resume';b.dataset.k='billEnd';b.hidden=!(mine||isHost())}
+else{const c=s.calls.find(c=>c.id===ME.id)||s.calls[0],mine=c.id===ME.id;$('#pT').textContent='Paused for a call';$('#pTime').textContent=mmss(s.t-c.since);$('#pS').textContent=`${mine?'You are':c.name+' is'} on a call. Calls never count against the group, and the ${K.noun} waits until the phone is back on the table.`;if($('#pIcon').innerHTML!==ICP)$('#pIcon').innerHTML=ICP;$('#pTipT').textContent='Take the call. When it ends, put the phone back down.';$('#pTipS').textContent='Calls do not use up the bill pause.';b.textContent='Call ended, resume';b.dataset.k='callEnd';b.dataset.of=c.id;b.hidden=!(mine||isHost())}}
+const mkey=s=>s.code+':'+s.start;
+function rBloom(s){if(!isHost())return rGBloom(s);if(CUR!=='s-bloom'&&CUR!=='s-gbloom'){show('s-bloom');releaseAwake();buzz([60,80,60]);grow('#bGrow',s.kind,1,0);$('#bQr').innerHTML='';$('#conf').innerHTML=Array.from({length:24},(_,i)=>`<i class="pet" style="left:${(i*37)%100}%;background:${['#F08A6C','#F4B860','#9BE07A','#B89AE6'][i%4]};animation-duration:${4+(i%5)}s;animation-delay:${(i%7)*.5}s"></i>`).join('')}
+const r=s.reward||{n:1};$('#bSub').textContent=`${Math.max(1,Math.round(s.together/60000))} min · ${s.members.length} ${s.members.length===1?'person':'people'} · ${s.cafe.name}`;
+$('#bEye').textContent=r.text?'Reward unlocked':'Stamp added';$('#bRw').textContent=r.text||`Bloom ${r.n} at ${s.cafe.name}`;$('#bQ').hidden=!r.text;if(r.text&&!$('#bQr').innerHTML)$('#bQr').innerHTML=qrSvg(`MEHFIL-REWARD ${r.code} ${s.cafe.id}`);$('#bQr').hidden=!$('#bQr').innerHTML;$('#bCode').textContent='Code '+r.code;$('#bValid').textContent=`Valid today till ${s.cafe.close||'11 pm'}`;
+const t=r.next?r.next.k:r.n;$('#bStp').innerHTML=stamps(r.n,t);$('#bNext').textContent=r.next?`${r.n} of ${r.next.k} to ${r.next.s}`:'Top reward reached';saveMem(s,true)}
+function rGBloom(s){if(CUR!=='s-gbloom'){show('s-gbloom');releaseAwake();if(MODE==='guest')buzz([60,80,60])}grow('#gbGrow',s.kind,1,0);const others=s.members.filter(m=>m.id!==ME.id).map(m=>m.name),K=KINDS[s.kind];
+$('#gbT').textContent=`You grew a ${K.title} with ${others.length>1?others.slice(0,-1).join(', ')+' and '+others[others.length-1]:others[0]||'your table'}`;
+const c=cafeById(s.cafe.id),n=isHost()?(s.reward||{n:1}).n:blooms(c.id)+(SAVED===mkey(s)?0:1),nx=nextOf(c,n);$('#gbS').textContent=nx?`Your bloom counts too: ${n} of ${nx[0]} to ${nx[3]==='a dessert'?'a free dessert':nx[3]} at ${dot(s.cafe.name)}`:`Your bloom counts too at ${dot(s.cafe.name)}`;$('#gbStp').innerHTML=stamps(n,nx?nx[0]:n);
+$('#gbGo').textContent=MODE==='guest'?'Get the app to keep it':'Back to the reward';$('#gbNo').hidden=MODE!=='guest';if(MODE==='guest')saveMem(s,true)}
+function rEnded(s){show('s-ended');releaseAwake();overlay('');grow('#eGrow',s.kind||'plant',s.progress||0,s.wilt||0);$('#eT').textContent=s.closed?'The host closed the table':'Session ended';$('#eS').textContent=s.start?`${cap(togetherTxt(s.together))}. The ${KINDS[s.kind].noun} reached ${Math.floor(s.progress*100)}%. No reward this time, but it’s saved in your garden.`:'See you at the next one.';if(s.start)saveMem(s,false)}
+function saveMem(s,done){const key=mkey(s);if(SAVED===key)return;const g=garden();if(!g.some(x=>x.key===key)){g.unshift({key,date:Date.now(),cafe:s.cafe.id,cafeName:s.cafe.name,kind:s.kind,mins:Math.round(s.together/60000),wilts:s.wilts||0,people:s.members.map(m=>m.id===ME.id?'You':m.name),group:s.group,done,pct:Math.floor(s.progress*100),code:s.reward&&s.reward.code,photo:PHOTO,demo:MODE==='solo'});LS.set('garden',g.slice(0,40))}SAVED=key}
+
+/* ---------- render: app tabs ---------- */
+function renderHome(){if(!ME.name&&!LS.get('welcomed',false)){grow('#wGrow','plant',.95,0);return show('s-welcome')}const h=new Date().getHours();$('#hHi').textContent=(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+',';$('#hName').textContent=ME.name||'there';$('#hAv').textContent=(ME.name||'?')[0].toUpperCase();if(!$('#hQr').innerHTML)$('#hQr').innerHTML=qrSvg('mehfil');
+$('#hMini').innerHTML=[CAFES[0],CAFES[2]].map(c=>{const n=blooms(c.id),nx=nextOf(c,n);return`<button class="mc" data-cafe="${c.id}"><span class="th">${CUP}</span><b>${esc(c.name)}</b><span>${nx?esc(cap(nx[3]))+' on '+ord(nx[0])+' bloom':'Top reward reached'}</span></button>`}).join('');
+const recent=memories().find(m=>m.done),pc=recent?cafeById(recent.cafe):CAFES[1],n=blooms(pc.id),nx=nextOf(pc,n);
+$('#hProg').innerHTML=`<div class="row sp"><b>Your progress at ${esc(pc.name)}</b>${nx?`<span style="color:var(--leaf);font-weight:700;font-size:14px">${n} of ${nx[0]}</span>`:''}</div><div class="row sp" style="margin-top:10px"><div class="stp">${stamps(n,nx?nx[0]:n)}</div><span class="small" style="color:var(--chai)">${nx?'Next: '+esc(nx[2]):'Top reward reached'}</span></div>`;show('s-home')}
+let FILT=null;
+function renderCafes(){const q=$('#cSearch').value.trim().toLowerCase();const list=CAFES.filter(c=>(!q||(c.name+' '+c.area+' '+c.good).toLowerCase().includes(q))&&(!FILT||FILT==='quiet'||c.tags.includes(FILT)));
+$('#cList').innerHTML=list.map(c=>{const n=blooms(c.id),nx=nextOf(c,n);return`<button class="card cc" data-cafe="${c.id}"><span class="th">${CUP}</span><span><b>${esc(c.name)}</b><span class="small">${esc(c.dist)} · ${esc(c.good)}</span><br><span class="nx">${FILT==='quiet'||quiet(c)?esc(qhTxt(c)):nx?'Next: '+esc(nx[2]):'Top reward reached'}</span></span><span class="pr">${nx?`${n}/${nx[0]}`:n}</span></button>`}).join('')||'<p class="mute">No cafés match that search.</p>';
+$$('#cFlt button').forEach(b=>b.classList.toggle('on',b.dataset.f===FILT));show('s-cafes')}
+function openCafe(c){LAST_CAFE=c;grow('#cdGrow','plant',.35,0);$('#cdName').textContent=c.name;$('#cdLoc').textContent=`${c.area} · ${c.dist} · Open till ${c.close}`;$('#cdQuiet').innerHTML=CLK+esc(qhTxt(c));
+const n=blooms(c.id),nx=nextOf(c,n);$('#cdLad').innerHTML=LADDER(c).map(r=>`<div class="lr ${nx&&r[0]===nx[0]?'nx':r[0]<=n?'got':''}"><i>${r[0]}</i><span>${esc(r[1])}</span>${nx&&r[0]===nx[0]?'<span class="chip2">Next</span>':r[0]<=n?'<span class="small" style="color:var(--leaf)">Earned</span>':'<span></span>'}</div>`).join('');show('s-cafe')}
+let GV='mem';
+function renderGarden(){const ms=memories();$$('#gSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===GV));
+const when=m=>{const d=new Date(m.date),meal=d.getHours()<16?'lunch':'dinner',others=(m.people||[]).filter(p=>p!=='You');return`${d.toLocaleDateString([],{weekday:'short',day:'numeric',month:'short'})} · ${m.group==='family'?'family '+meal:m.group==='office'?'team '+meal:others.length?'with '+others.slice(0,3).join(', '):'just you'}`};
+$('#gMem').hidden=GV!=='mem';$('#gStH').hidden=GV!=='mem';
+$('#gMem').innerHTML=GV!=='mem'?'':ms.length?ms.slice(0,20).map((m,i)=>`<div class="card mem"><div><h3>${esc((KINDS[m.kind]||KINDS.plant).title)} · ${esc(m.cafeName)}</h3><p class="small">${esc(when(m))}</p><p class="small">${m.mins} min together · ${m.wilts||0} ${m.wilts===1?'wilt':'wilts'}${m.done?'':' · reached '+m.pct+'%'}${m.sample?' · sample':''}${m.demo?' · demo':''}</p></div>${m.photo&&String(m.photo).startsWith('data:image/')?`<img src="${m.photo}" alt="Group photo">`:`<div class="grow" data-gi="${i}"></div>`}</div>`).join(''):'<p class="mute">Your sessions will grow here, one memory per table.</p>';
+$$('#gMem [data-gi]').forEach(el=>{const m=ms[+el.dataset.gi];makeGrow(el,m.kind)(m.done?1:m.pct/100,0)});
+const ids=CAFES.map(c=>c.id).filter(id=>blooms(id)>0),shown=GV==='stamps'?ids:ids.slice(0,2);
+$('#gSt').innerHTML=shown.map(id=>{const c=cafeById(id),n=blooms(id),nx=nextOf(c,n);return`<div class="card sc"><div class="row sp r1"><b>${esc(c.name)}</b>${nx?`<span>${n} of ${nx[0]}</span>`:''}</div><div class="row sp"><div class="stp">${stamps(n,nx?nx[0]:n)}</div><span class="nx">${nx?'Next: '+esc(nx[2]):'Top reward reached'}</span></div></div>`}).join('')||'<p class="mute">Your first full bloom starts a stamp card.</p>';show('s-garden')}
+function renderProfile(){$('#pfName').value=ME.name;$('#tgSpeed').classList.toggle('on',demoSpeed());$('#tgSample').classList.toggle('on',useSample());show('s-profile')}
+function renderCards(){const b=appBase();$('#tcList').innerHTML=CAFES.map((c,i)=>{const n=[7,3,12,5][i];return`<div class="tc"><b>${esc(c.name)}</b><span>Table ${n}</span><div class="qr">${qrSvg(`${b}?table=${c.id}-${n}`)}</div><span style="font-size:13px">Phones down, grow together.<br>Scan to start a Mehfil.</span></div>`}).join('');show('s-cards')}
+let OVK='';
+function overlay(k,html){const ov=$('#ov');if(!k){if(OVK){OVK='';ov.classList.remove('on');ov.innerHTML=''}return}if(k!==OVK){OVK=k;ov.innerHTML=`<div class="box">${html}</div>`;ov.classList.add('on')}}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){if(['s-ended','s-bloom','s-gbloom'].includes(CUR))leave();PREV=[];overlay('');go(g.dataset.go);return}if(e.target.closest('[data-back]'))return back();const c=e.target.closest('[data-cafe]');if(c)openCafe(cafeById(c.dataset.cafe))});
+$('#wGo').onclick=$('#wHave').onclick=()=>{LS.set('welcomed',true);needName(renderHome)};
+$('#nGo').onclick=()=>{const v=$('#nIn').value.trim().slice(0,20);if(!v){$('#nIn').focus();toast('Add your name first');return}ME.name=v;LS.set('name',v);LS.set('welcomed',true);const f=AFTER_NAME||renderHome;AFTER_NAME=null;f()};$('#nIn').onkeydown=e=>{if(e.key==='Enter')$('#nGo').click()};
+$('#hScan').onclick=()=>openScan(null);$('#hAv').onclick=renderProfile;$('#cdGo').onclick=()=>openScan(LAST_CAFE);
+$('#cSearch').oninput=renderCafes;$('#cFlt').onclick=e=>{const b=e.target.closest('[data-f]');if(b){FILT=FILT===b.dataset.f?null:b.dataset.f;renderCafes()}};
+$('#scFound').onclick=()=>{const f=SCAN.found;if(!f)return;stopScan();if(f.join)return needName(()=>guestFind(f.join,f.b));needName(()=>hostStart(f.cafe,f.table))};
+$('#scDemo').onclick=()=>showFound({table:7,cafe:SCAN.cafe||CAFES[0],demo:true});
+$('#scCode').onclick=()=>{$('#scCodeRow').hidden=false;$('#scCodeIn').focus()};
+$('#scCodeGo').onclick=()=>{const c=$('#scCodeIn').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==4)return toast('The table code has 4 letters');stopScan();guestFind(c,null)};$('#scCodeIn').onkeydown=e=>{if(e.key==='Enter')$('#scCodeGo').click()};
+$('#gjGo').onclick=()=>{const v=$('#gjIn').value.trim().slice(0,20);if(!v){$('#gjIn').focus();return toast('Add your name first')}ME.name=v;LS.set('name',v);LS.set('welcomed',true);JOINED=true;sendMe();clearInterval(HB);HB=setInterval(sendMe,2000);if(ST)onState(ST)};$('#gjIn').onkeydown=e=>{if(e.key==='Enter')$('#gjGo').click()};
+$('#lBack').onclick=home;
+$('#lLink').onclick=async()=>{try{await navigator.clipboard.writeText(joinLink());toast('Invite link copied')}catch(e){toast(joinLink())}};
+$('#lAddNp').onclick=()=>{$('#lNpRow').hidden=false;$('#lNpIn').focus()};
+$('#lNpGo').onclick=()=>{const v=$('#lNpIn').value.trim().slice(0,20);if(!v||!E.st)return;E.up({id:'np'+rid(6),name:v,nophone:true});$('#lNpIn').value='';$('#lNpRow').hidden=true;E.dirty=true;E.tick()};$('#lNpIn').onkeydown=e=>{if(e.key==='Enter')$('#lNpGo').click()};
+$('#lSeg').onclick=e=>{const b=e.target.closest('[data-g]');if(b&&E.st){E.st.group=b.dataset.g;E.dirty=true;E.tick()}};
+$('#lGo').onclick=()=>{if(E.st){E.phase('vote');E.tick()}};
+$('#vOpts').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;L.vote=b.dataset.v;sendMe();if(E.st)E.tick();else if(ST)onState(ST)};
+$('#vGo').onclick=()=>{if(E.st){E.toOrder();E.tick()}};
+$('#oGo').onclick=()=>{if(isHost()){if(E.st){L.ordered=true;E.phase('down');E.tick()}}else{L.ordered=!L.ordered;sendMe();if(ST)onState(ST)}};
+$('#dGo').onclick=async()=>{await getReady();if(isHost()&&E.st){E.begin();E.tick()}else if(ST)onState(ST)};
+$('#cPhoto').onclick=()=>act({t:'photo'});$('#cBill').onclick=()=>act({t:'bill'});
+$('#sActs').onclick=e=>{const b=e.target.closest('[data-a]');if(b)act({t:b.dataset.a})};
+{const c=$('#cCall');let t=0,raf=0;const stop=()=>{t=0;cancelAnimationFrame(raf);c.style.setProperty('--h',0)};
+c.addEventListener('pointerdown',e=>{e.preventDefault();t=performance.now();const f=()=>{if(!t)return;const k=(performance.now()-t)/900;c.style.setProperty('--h',Math.min(k,1));if(k>=1){stop();buzz(30);act({t:'call'})}else raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)});
+['pointerup','pointerleave','pointercancel'].forEach(n=>c.addEventListener(n,stop));c.addEventListener('contextmenu',e=>e.preventDefault());c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act({t:'call'})}})}
+$('#phIn').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const w=480,h=Math.round(img.height*w/img.width),cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(img,0,0,w,h);PHOTO=cv.toDataURL('image/jpeg',.7);URL.revokeObjectURL(u);if(ST)onState(ST)};img.src=u};
+$('#phTake').onclick=()=>$('#phIn').click();$('#phDone').onclick=()=>act({t:'photoEnd'});
+$('#pGo').onclick=()=>{const b=$('#pGo');if(b.dataset.k==='billEnd')act({t:'billEnd'});else act({t:'callEnd',of:b.dataset.of})};
+$('#ov').onclick=async e=>{const b=e.target.closest('[data-o]');if(!b)return;if(b.dataset.o==='ready'){await getReady();overlay('');if(E.st)E.tick();else if(ST)onState(ST)}};
+$('#bSave').onclick=()=>{if(ST)saveMem(ST,true);leave();PREV=[];renderGarden()};
+$('#bGuestV').onclick=()=>{if(ST)rGBloom(ST)};
+$('#gbGo').onclick=()=>{if(MODE!=='guest'){CUR=null;show('s-bloom');return}overlay('app',`<h2>Keep Mehfil on your phone</h2><p class="mute">Mehfil is a web app, so there is nothing to download from a store. Add it to your home screen:</p><ol><li><b>iPhone:</b> tap Share, then Add to Home Screen.</li><li><b>Android:</b> tap the browser menu, then Add to Home screen or Install app.</li></ol><p class="small">Your garden and stamps stay on this phone.</p><button class="btn p" data-go="garden">Done</button>`)};
+$('#gbNo').onclick=()=>{leave();PREV=[];renderHome()};
+$('#gSeg').onclick=e=>{const b=e.target.closest('[data-v]');if(b){GV=b.dataset.v;renderGarden()}};$('#gAll').onclick=()=>{GV='stamps';renderGarden()};
+$('#pfSave').onclick=()=>{const v=$('#pfName').value.trim().slice(0,20);if(v){ME.name=v;LS.set('name',v);toast('Saved')}};
+$('#tgSpeed').onclick=()=>{LS.set('speed',!demoSpeed());renderProfile()};$('#tgSample').onclick=()=>{LS.set('sample',!useSample());renderProfile()};
+$('#pfSolo').onclick=()=>needName(()=>soloStart(CAFES[0],7));$('#pfCards').onclick=renderCards;$('#tcPrint').onclick=()=>{try{window.print()}catch(e){toast('Printing is not available here')}};
+let taps=[];$('#clk').onclick=()=>{const n=Date.now();taps=taps.filter(t=>n-t<1200);taps.push(n);if(taps.length>=3&&MODE==='host'){DEMO=true;$('#demo').classList.add('on')}};
+$('#sDemo').onclick=()=>$('#demo').classList.toggle('on');
+$('#demo').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const d=b.dataset.d,st=E.st;if(d==='x')$('#demo').classList.remove('on');if(d==='me')L.manualUp=!L.manualUp;
+if(st&&st.phase==='session'){if(d==='skip')st.progress=cl(st.progress+.2);if(d==='bloom')st.progress=.999;if(d==='end'){$('#demo').classList.remove('on');return E.end()}
+if(d==='bot'){const bots=E.order.map(id=>E.mem[id]).filter(m=>m.bot&&Date.now()>m.upTill);if(bots.length)bots[Math.floor(Math.random()*bots.length)].upTill=Date.now()+9000;else toast('Everyone is already on their phone')}E.dirty=true}if(st)E.tick();else if(ST)onState(ST)};
+
+/* ---------- start ---------- */
+if(qs.get('debug')==='1')window.__mf={E,makeGrow,L,SEN,parseScan};
+const tq=qs.get('t'),tb=qs.get('table');
+if(tq&&/^[A-Za-z0-9]{4}$/.test(tq))guestFind(tq.toUpperCase(),parseInt(qs.get('b'),10));
+else if(tb){const f=parseScan(location.href);if(f&&f.cafe){LS.set('welcomed',true);needName(()=>openFound(f))}else renderHome()}
+else renderHome();
+}
+</script>
+</body>
+</html>
