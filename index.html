@@ -23,7 +23,7 @@
    COLOUR  Night Garden ground, Leaf for growth and actions, Chai for rewards and pauses, Diya for wilting
    TYPE    Fraunces for headings and big moments, DM Sans for everything else
    LAYOUT  one phone-width column; tab screens have a bottom nav; main action pinned low */
-:root{--bg:#0E1A13;--bg2:#15261C;--bg3:#1E3427;--ink:#EEF5E9;--mute:#A8B9AB;--leaf:#9BE07A;--chai:#F4B860;--diya:#F08A6C;--line:#ffffff17;color-scheme:dark}
+:root,#s-session,#s-photo,#s-paused{--bg:#0E1A13;--bg2:#15261C;--bg3:#1E3427;--ink:#EEF5E9;--mute:#A8B9AB;--leaf:#9BE07A;--chai:#F4B860;--diya:#F08A6C;--line:#ffffff17;color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html{background:#08110C}
@@ -33,6 +33,14 @@ h1{font-size:40px}h2{font-size:30px}h3{font-size:20px}
 p{margin:0}button,input{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script>
+try {
+  if (JSON.parse(localStorage.getItem('mehfil.theme')) === 'day') {
+    document.documentElement.dataset.theme = 'day';
+    document.querySelector('meta[name="theme-color"]').content = '#F6F7EF';
+  }
+} catch {}
+</script>
 </head>
 <body>
 <main id="app">
@@ -67,6 +75,7 @@ input.f{width:100%;min-height:56px;border-radius:14px;border:1.5px solid #9BE07A
 
 <section class="scr" id="s-welcome">
 <style>#s-welcome{text-align:center}#wArt{width:230px;height:230px;align-self:center;margin-top:6vh}.aud{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}</style>
+<button type="button" class="theme-toggle"></button>
 <div class="glow" id="wArt"><div class="grow" id="wGrow"></div></div>
 <h1>Mehfil</h1>
 <p class="mute">Eating out with your people? Put phones down, grow something together and unlock café rewards.</p>
@@ -91,7 +100,7 @@ input.f{width:100%;min-height:56px;border-radius:14px;border:1.5px solid #9BE07A
 .mc{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:10px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:6px}
 .mc .th{width:100%;height:auto;aspect-ratio:2/1}.mc b{font-size:15px}.mc span{font-size:13px;color:var(--chai)}
 </style>
-<div class="row sp"><div><p class="mute" id="hHi">Good evening,</p><h2 id="hName"></h2></div><button class="av" id="hAv" style="width:44px;height:44px;background:var(--chai);border:0;cursor:pointer" aria-label="Profile"></button></div>
+<div class="row sp"><div><p class="mute" id="hHi">Good evening,</p><h2 id="hName"></h2></div><div class="row"><button type="button" class="theme-toggle"></button><button class="av" id="hAv" style="width:44px;height:44px;background:var(--chai);border:0;cursor:pointer" aria-label="Profile"></button></div></div>
 <div class="card scan"><div><h3>At a café or restaurant?</h3><p class="small">Scan the QR on your table to start a phone-free session.</p></div><div class="tcard" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#9BE07A"/><path d="M12 18v-6M12 13c-3 0-4-2-4-4 3 0 4 2 4 4zm0-1c3 0 4-2 4-4-3 0-4 2-4 4z" fill="#0E1A13" stroke="#0E1A13" stroke-width="1.2"/></svg><span id="hQr" style="width:48px;height:48px"></span></div><button class="btn p" id="hScan">Scan table QR</button></div>
 <div class="row sp"><h3>Rewards near you</h3><button class="link" data-go="cafes">See all</button></div>
 <div class="mini" id="hMini"></div>
@@ -363,6 +372,32 @@ input.f{width:100%;min-height:56px;border-radius:14px;border:1.5px solid #9BE07A
 <div class="tcs" id="tcList"></div>
 </section>
 </main>
+<style>
+:root[data-theme="day"] {
+  color-scheme:light;
+  --bg:#F6F7EF; --bg2:#FFFFFF; --bg3:#E3EDDE; --ink:#182D20;
+  --mute:#4E6454; --leaf:#326638; --chai:#875016; --diya:#A03D28; --line:#CBD6C8;
+}
+[data-theme="day"], [data-theme="day"] body { background:#E7ECE2 }
+[data-theme="day"] :is(.nav,.demo,.found,.rcard) { background:var(--bg2) }
+[data-theme="day"] :is(#ov,#s-scan) { background:var(--bg) }
+[data-theme="day"] #toast { color:var(--bg2) }
+[data-theme="day"] :is(.btn.p,.seg button.on,.flt button.on,.lr.nx i,#hAv) { color:white }
+[data-theme="day"] :is(#s-session,#s-photo,#s-paused) .btn.p { color:#0E1A13 }
+[data-theme="day"] :is(.btn.s,.flt button,.stp i) { box-shadow:inset 0 0 0 1px var(--line) }
+[data-theme="day"] :is(.op.on,.demo button) { background:var(--bg3) }
+[data-theme="day"] .tg:not(.on) { background:#778A79 }
+[data-theme="day"] .tg.on::after { background:white }
+:is(#s-session,#s-photo,#s-paused) { color:var(--ink) }
+.theme-toggle {
+  display:grid; place-items:center; width:44px; height:44px; flex:none;
+  border:1px solid var(--line); border-radius:50%; background:var(--bg2);
+  color:var(--ink); cursor:pointer;
+}
+.theme-toggle svg { width:22px; height:22px }
+#s-welcome .theme-toggle { align-self:flex-end }
+#hName { overflow-wrap:anywhere }
+</style>
 
 <style>
 .nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(440px,100%);display:grid;grid-template-columns:repeat(4,1fr);background:#0B150F;border-top:1px solid var(--line);padding:6px 0 calc(6px + env(safe-area-inset-bottom));z-index:10}
@@ -668,6 +703,29 @@ function overlay(k,html){const ov=$('#ov');if(!k){if(OVK){OVK='';ov.classList.re
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){if(['s-ended','s-bloom','s-gbloom'].includes(CUR))leave();PREV=[];overlay('');go(g.dataset.go);return}if(e.target.closest('[data-back]'))return back();const c=e.target.closest('[data-cafe]');if(c)openCafe(cafeById(c.dataset.cafe))});
 $('#wGo').onclick=$('#wHave').onclick=()=>{LS.set('welcomed',true);needName(renderHome)};
 $('#nGo').onclick=()=>{const v=$('#nIn').value.trim().slice(0,20);if(!v){$('#nIn').focus();toast('Add your name first');return}ME.name=v;LS.set('name',v);LS.set('welcomed',true);const f=AFTER_NAME||renderHome;AFTER_NAME=null;f()};$('#nIn').onkeydown=e=>{if(e.key==='Enter')$('#nGo').click()};
+const themeButtons = document.querySelectorAll('.theme-toggle');
+const themeIcons = {
+  day: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
+  night: '<path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.7 8.7 0 1 0 20.5 14Z"/>'
+};
+function updateThemeButtons() {
+  const next = document.documentElement.dataset.theme === 'day' ? 'night' : 'day';
+  for (const button of themeButtons) {
+    button.title = 'Switch to ' + next + ' mode';
+    button.setAttribute('aria-label', button.title);
+    button.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + themeIcons[next] + '</svg>';
+  }
+}
+for (const button of themeButtons) {
+  button.onclick = () => {
+    const root = document.documentElement;
+    root.dataset.theme = root.dataset.theme === 'day' ? 'night' : 'day';
+    LS.set('theme', root.dataset.theme);
+    document.querySelector('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue('--bg').trim();
+    updateThemeButtons();
+  };
+}
+updateThemeButtons();
 $('#hScan').onclick=()=>openScan(null);$('#hAv').onclick=renderProfile;$('#cdGo').onclick=()=>openScan(LAST_CAFE);
 $('#cSearch').oninput=renderCafes;$('#cFlt').onclick=e=>{const b=e.target.closest('[data-f]');if(b){FILT=FILT===b.dataset.f?null:b.dataset.f;renderCafes()}};
 $('#scFound').onclick=()=>{const f=SCAN.found;if(!f)return;stopScan();if(f.join)return needName(()=>guestFind(f.join,f.b));needName(()=>hostStart(f.cafe,f.table))};
