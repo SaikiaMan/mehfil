@@ -6,6 +6,18 @@
 <title>Mehfil</title>
 <meta name="claude:search" content="Mehfil is a working phone web app for groups eating out at cafés. The host scans the table QR, friends join from their browser, the table votes to grow a plant, puppy or campfire, orders food, then puts phones down. It grows while phones stay flat and wilts when one is picked up; a full bloom unlocks a café reward and a stamp. Dark green night-garden look.">
 <meta name="theme-color" content="#0E1A13">
+<script>
+function applyTheme(value) {
+  const theme = value === 'light' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = theme;
+  document.querySelector('meta[name="theme-color"]').content = theme === 'light' ? '#FFFFFF' : '#0E1A13';
+}
+try {
+  applyTheme(JSON.parse(localStorage.getItem('mehfil.theme')));
+} catch {
+  applyTheme('dark');
+}
+</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mehfil">
@@ -32,6 +44,41 @@ h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:700;line-height:1.1;marg
 h1{font-size:40px}h2{font-size:30px}h3{font-size:20px}
 p{margin:0}button,input{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+.theme-select { min-height:44px; padding:0 12px; font:inherit; font-weight:600; border:1px solid var(--mute); border-radius:12px; background:var(--bg2); color:var(--ink); cursor:pointer }
+.theme-select:focus-visible { outline:3px solid var(--leaf); outline-offset:2px }
+#s-welcome .theme-switch { align-self:flex-end }
+#hName { overflow-wrap:anywhere }
+.home-actions { flex:none }
+.theme-switch { display:flex; gap:4px; padding:3px; border:1px solid var(--line); border-radius:99px; background:var(--bg2) }
+.theme-switch button { display:grid; place-items:center; width:44px; height:44px; padding:0; border:0; border-radius:50%; background:transparent; color:var(--mute); cursor:pointer }
+.theme-switch button[aria-pressed="true"] { background:var(--leaf); color:var(--bg) }
+.theme-switch svg { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
+:root[data-theme="light"] {
+  color-scheme:light;
+  --bg:#fff; --bg2:#f3f8f3; --bg3:#e3efe4; --ink:#142e20; --mute:#486250;
+  --leaf:#20653c; --chai:#526421; --diya:#993f27; --line:#ccddce;
+  background:#e9f2eb;
+}
+[data-theme="light"] body { background:#e9f2eb }
+[data-theme="light"] :is(.btn.p,.seg button.on,.flt button.on,.lr.nx i,#toast,#hAv,#gjAv) { color:white }
+[data-theme="light"] .btn.s { box-shadow:inset 0 0 0 1.5px #839c88 }
+[data-theme="light"] :is(.acts2 button,.chip,.flt button,.stp i:not(.f),input.f,.frame) { border-color:#839c88 }
+[data-theme="light"] :is(.bar,.lr i,.demo button) { background:var(--bg3) }
+[data-theme="light"] :is(.op.on,.found,.frame,.rcard,.chip,.demo) { background:var(--bg2) }
+[data-theme="light"] :is(.nav,#s-scan,#s-photo,#s-paused,#s-session.lit) { background:var(--bg) }
+[data-theme="light"] #s-session.lit.warm { background:#fff6f1 }
+[data-theme="light"] #s-session:not(.lit) { --mute:#a8b9ab; --leaf:#9be07a; --diya:#f08a6c; --bg2:#15261c; --bg3:#1e3427; color:#eef5e9 }
+[data-theme="light"] .stop { color:var(--mute) }
+[data-theme="light"] .ban { background:#ffede6; color:#592615 }
+[data-theme="light"] .ban p { color:#743620 }
+[data-theme="light"] #ov { background:#fffffff7 }
+[data-theme="light"] .tg { background:#677e6b }
+[data-theme="light"] .tg.on { background:var(--leaf) }
+[data-theme="light"] .tg::after { background:white }
+[data-theme="light"] .found svg { stroke:white }
+[data-theme="light"] .stp i.f path { fill:white }
 </style>
 </head>
 <body>
@@ -67,6 +114,14 @@ input.f{width:100%;min-height:56px;border-radius:14px;border:1.5px solid #9BE07A
 
 <section class="scr" id="s-welcome">
 <style>#s-welcome{text-align:center}#wArt{width:230px;height:230px;align-self:center;margin-top:6vh}.aud{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}</style>
+<div class="theme-switch" role="group" aria-label="Color theme">
+  <button type="button" data-mode="light" aria-label="Light mode" title="Light mode" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+  </button>
+  <button type="button" data-mode="dark" aria-label="Dark mode" title="Dark mode" aria-pressed="true">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A8.8 8.8 0 0 1 10 3.5 8.8 8.8 0 1 0 20.5 14Z"/></svg>
+  </button>
+</div>
 <div class="glow" id="wArt"><div class="grow" id="wGrow"></div></div>
 <h1>Mehfil</h1>
 <p class="mute">Eating out with your people? Put phones down, grow something together and unlock café rewards.</p>
@@ -91,7 +146,7 @@ input.f{width:100%;min-height:56px;border-radius:14px;border:1.5px solid #9BE07A
 .mc{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:10px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:6px}
 .mc .th{width:100%;height:64px}.mc b{font-size:15px}.mc span{font-size:13px;color:var(--chai)}
 </style>
-<div class="row sp"><div><p class="mute" id="hHi">Good evening,</p><h2 id="hName"></h2></div><button class="av" id="hAv" style="width:44px;height:44px;background:var(--chai);border:0;cursor:pointer" aria-label="Profile"></button></div>
+<div class="row sp"><div><p class="mute" id="hHi">Good evening,</p><h2 id="hName"></h2></div><div class="row home-actions"><button class="av" id="hAv" style="width:44px;height:44px;background:var(--chai);border:0;cursor:pointer" aria-label="Profile"></button></div></div>
 <div class="card scan"><div><h3>At a café or restaurant?</h3><p class="small">Scan the QR on your table to start a phone-free session.</p></div><div class="tcard" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#9BE07A"/><path d="M12 18v-6M12 13c-3 0-4-2-4-4 3 0 4 2 4 4zm0-1c3 0 4-2 4-4-3 0-4 2-4 4z" fill="#0E1A13" stroke="#0E1A13" stroke-width="1.2"/></svg><span id="hQr" style="width:48px;height:48px"></span></div><button class="btn p" id="hScan">Scan table QR</button></div>
 <div class="row sp"><h3>Rewards near you</h3><button class="link" data-go="cafes">See all</button></div>
 <div class="mini" id="hMini"></div>
@@ -345,6 +400,7 @@ input.f{width:100%;min-height:56px;border-radius:14px;border:1.5px solid #9BE07A
 <h2>Profile</h2>
 <div class="card col"><span class="small">Your name</span><div class="row"><input class="f" id="pfName" maxlength="20"><button class="btn p" id="pfSave" style="width:auto">Save</button></div></div>
 <div class="card">
+<div class="set"><b>Appearance</b><select class="theme-select" aria-label="Color theme"><option value="dark">Dark mode</option><option value="light">Light mode</option></select></div>
 <div class="set"><div><b>Demo speed</b><p class="small">The table blooms in 3 minutes instead of 45.</p></div><button class="tg" id="tgSpeed" aria-label="Demo speed"></button></div>
 <div class="set"><div><b>Sample history</b><p class="small">Example memories and stamps, so the garden and cafés are not empty in a demo.</p></div><button class="tg" id="tgSample" aria-label="Sample history"></button></div>
 </div>
@@ -699,6 +755,24 @@ $('#gbGo').onclick=()=>{if(MODE!=='guest'){CUR=null;show('s-bloom');return}overl
 $('#gbNo').onclick=()=>{leave();PREV=[];renderHome()};
 $('#gSeg').onclick=e=>{const b=e.target.closest('[data-v]');if(b){GV=b.dataset.v;renderGarden()}};$('#gAll').onclick=()=>{GV='stamps';renderGarden()};
 $('#pfSave').onclick=()=>{const v=$('#pfName').value.trim().slice(0,20);if(v){ME.name=v;LS.set('name',v);toast('Saved')}};
+const themeSelect = document.querySelector('.theme-select');
+const welcomeSwitch = document.querySelector('#s-welcome .theme-switch');
+document.getElementById('hAv').before(welcomeSwitch.cloneNode(true));
+const themeButtons = document.querySelectorAll('.theme-switch button');
+function syncThemeControls(theme) {
+  themeSelect.value = theme;
+  for (const button of themeButtons) {
+    button.setAttribute('aria-pressed', String(button.dataset.mode === theme));
+  }
+}
+function chooseTheme(theme) {
+  applyTheme(theme);
+  LS.set('theme', theme);
+  syncThemeControls(theme);
+}
+syncThemeControls(document.documentElement.dataset.theme);
+themeSelect.onchange = () => chooseTheme(themeSelect.value);
+for (const button of themeButtons) button.onclick = () => chooseTheme(button.dataset.mode);
 $('#tgSpeed').onclick=()=>{LS.set('speed',!demoSpeed());renderProfile()};$('#tgSample').onclick=()=>{LS.set('sample',!useSample());renderProfile()};
 $('#pfSolo').onclick=()=>needName(()=>soloStart(CAFES[0],7));$('#pfCards').onclick=renderCards;$('#tcPrint').onclick=()=>{try{window.print()}catch(e){toast('Printing is not available here')}};
 let taps=[];$('#clk').onclick=()=>{const n=Date.now();taps=taps.filter(t=>n-t<1200);taps.push(n);if(taps.length>=3&&MODE==='host'){DEMO=true;$('#demo').classList.add('on')}};
