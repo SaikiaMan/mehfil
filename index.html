@@ -6,18 +6,6 @@
 <title>Mehfil</title>
 <meta name="claude:search" content="Mehfil is a working phone web app for groups eating out at cafés. The host scans the table QR, friends join from their browser, the table votes to grow a plant, puppy or campfire, orders food, then puts phones down. It grows while phones stay flat and wilts when one is picked up; a full bloom unlocks a café reward and a stamp. Dark green night-garden look.">
 <meta name="theme-color" content="#0E1A13">
-<script>
-function applyTheme(value) {
-  const theme = value === 'light' ? 'light' : 'dark';
-  document.documentElement.dataset.theme = theme;
-  document.querySelector('meta[name="theme-color"]').content = theme === 'light' ? '#FFFFFF' : '#0E1A13';
-}
-try {
-  applyTheme(JSON.parse(localStorage.getItem('mehfil.theme')));
-} catch {
-  applyTheme('dark');
-}
-</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mehfil">
@@ -45,41 +33,6 @@ h1{font-size:40px}h2{font-size:30px}h3{font-size:20px}
 p{margin:0}button,input{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<style>
-.theme-select { min-height:44px; padding:0 12px; font:inherit; font-weight:600; border:1px solid var(--mute); border-radius:12px; background:var(--bg2); color:var(--ink); cursor:pointer }
-.theme-select:focus-visible { outline:3px solid var(--leaf); outline-offset:2px }
-#s-welcome .theme-switch { align-self:flex-end }
-#hName { overflow-wrap:anywhere }
-.home-actions { flex:none }
-.theme-switch { display:flex; gap:4px; padding:3px; border:1px solid var(--line); border-radius:99px; background:var(--bg2) }
-.theme-switch button { display:grid; place-items:center; width:44px; height:44px; padding:0; border:0; border-radius:50%; background:transparent; color:var(--mute); cursor:pointer }
-.theme-switch button[aria-pressed="true"] { background:var(--leaf); color:var(--bg) }
-.theme-switch svg { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
-:root[data-theme="light"] {
-  color-scheme:light;
-  --bg:#fff; --bg2:#f3f8f3; --bg3:#e3efe4; --ink:#142e20; --mute:#486250;
-  --leaf:#20653c; --chai:#526421; --diya:#993f27; --line:#ccddce;
-  background:#e9f2eb;
-}
-[data-theme="light"] body { background:#e9f2eb }
-[data-theme="light"] :is(.btn.p,.seg button.on,.flt button.on,.lr.nx i,#toast,#hAv,#gjAv) { color:white }
-[data-theme="light"] .btn.s { box-shadow:inset 0 0 0 1.5px #839c88 }
-[data-theme="light"] :is(.acts2 button,.chip,.flt button,.stp i:not(.f),input.f,.frame) { border-color:#839c88 }
-[data-theme="light"] :is(.bar,.lr i,.demo button) { background:var(--bg3) }
-[data-theme="light"] :is(.op.on,.found,.frame,.rcard,.chip,.demo) { background:var(--bg2) }
-[data-theme="light"] :is(.nav,#s-scan,#s-photo,#s-paused,#s-session.lit) { background:var(--bg) }
-[data-theme="light"] #s-session.lit.warm { background:#fff6f1 }
-[data-theme="light"] #s-session:not(.lit) { --mute:#a8b9ab; --leaf:#9be07a; --diya:#f08a6c; --bg2:#15261c; --bg3:#1e3427; color:#eef5e9 }
-[data-theme="light"] .stop { color:var(--mute) }
-[data-theme="light"] .ban { background:#ffede6; color:#592615 }
-[data-theme="light"] .ban p { color:#743620 }
-[data-theme="light"] #ov { background:#fffffff7 }
-[data-theme="light"] .tg { background:#677e6b }
-[data-theme="light"] .tg.on { background:var(--leaf) }
-[data-theme="light"] .tg::after { background:white }
-[data-theme="light"] .found svg { stroke:white }
-[data-theme="light"] .stp i.f path { fill:white }
-</style>
 </head>
 <body>
 <main id="app">
@@ -105,7 +58,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--chai);outline-o
 .grow{width:100%;height:100%}.grow svg{width:100%;height:100%;display:block;overflow:visible}
 input.f{width:100%;min-height:56px;border-radius:14px;border:1.5px solid #9BE07A66;background:var(--bg2);padding:0 16px;font-size:18px}
 .stp{display:flex;gap:6px;align-items:center}.stp i{width:26px;height:26px;border-radius:50%;border:2px solid #ffffff2e;display:grid;place-items:center}.stp i.f{background:var(--leaf);border-color:var(--leaf)}.stp svg{width:14px;height:14px}
-.th{width:60px;height:60px;border-radius:12px;background:radial-gradient(circle,#6B4527,#2A1C12 75%);display:grid;place-items:center;flex:none}.th svg{width:26px;height:26px}
+.th{width:60px;height:60px;border-radius:12px;overflow:hidden;display:block;flex:none}.th img,.hero img{display:block;width:100%;height:100%;object-fit:contain}
 .seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--bg2);border-radius:99px;padding:4px;gap:2px}
 .seg button{min-height:40px;border:0;border-radius:99px;background:none;color:var(--mute);font-weight:500;cursor:pointer;padding:0 16px}
 .seg button.on{background:var(--leaf);color:#0E1A13;font-weight:700}
@@ -114,14 +67,6 @@ input.f{width:100%;min-height:56px;border-radius:14px;border:1.5px solid #9BE07A
 
 <section class="scr" id="s-welcome">
 <style>#s-welcome{text-align:center}#wArt{width:230px;height:230px;align-self:center;margin-top:6vh}.aud{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}</style>
-<div class="theme-switch" role="group" aria-label="Color theme">
-  <button type="button" data-mode="light" aria-label="Light mode" title="Light mode" aria-pressed="false">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
-  </button>
-  <button type="button" data-mode="dark" aria-label="Dark mode" title="Dark mode" aria-pressed="true">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A8.8 8.8 0 0 1 10 3.5 8.8 8.8 0 1 0 20.5 14Z"/></svg>
-  </button>
-</div>
 <div class="glow" id="wArt"><div class="grow" id="wGrow"></div></div>
 <h1>Mehfil</h1>
 <p class="mute">Eating out with your people? Put phones down, grow something together and unlock café rewards.</p>
@@ -144,9 +89,9 @@ input.f{width:100%;min-height:56px;border-radius:14px;border:1.5px solid #9BE07A
 .tcard{width:76px;height:96px;border-radius:12px;background:#EEF5E9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 10px 18px #0006}
 .mini{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .mc{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:10px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:6px}
-.mc .th{width:100%;height:64px}.mc b{font-size:15px}.mc span{font-size:13px;color:var(--chai)}
+.mc .th{width:100%;height:auto;aspect-ratio:2/1}.mc b{font-size:15px}.mc span{font-size:13px;color:var(--chai)}
 </style>
-<div class="row sp"><div><p class="mute" id="hHi">Good evening,</p><h2 id="hName"></h2></div><div class="row home-actions"><button class="av" id="hAv" style="width:44px;height:44px;background:var(--chai);border:0;cursor:pointer" aria-label="Profile"></button></div></div>
+<div class="row sp"><div><p class="mute" id="hHi">Good evening,</p><h2 id="hName"></h2></div><button class="av" id="hAv" style="width:44px;height:44px;background:var(--chai);border:0;cursor:pointer" aria-label="Profile"></button></div>
 <div class="card scan"><div><h3>At a café or restaurant?</h3><p class="small">Scan the QR on your table to start a phone-free session.</p></div><div class="tcard" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#9BE07A"/><path d="M12 18v-6M12 13c-3 0-4-2-4-4 3 0 4 2 4 4zm0-1c3 0 4-2 4-4-3 0-4 2-4 4z" fill="#0E1A13" stroke="#0E1A13" stroke-width="1.2"/></svg><span id="hQr" style="width:48px;height:48px"></span></div><button class="btn p" id="hScan">Scan table QR</button></div>
 <div class="row sp"><h3>Rewards near you</h3><button class="link" data-go="cafes">See all</button></div>
 <div class="mini" id="hMini"></div>
@@ -170,13 +115,13 @@ input.f{width:100%;min-height:56px;border-radius:14px;border:1.5px solid #9BE07A
 
 <section class="scr" id="s-cafe">
 <style>
-.hero{height:150px;border-radius:20px;background:radial-gradient(ellipse at 50% 60%,#6B4527,#2A1C12 75%);display:flex;align-items:flex-end;justify-content:center;gap:40px;padding-bottom:18px}
+.hero{aspect-ratio:342/150;border-radius:20px;overflow:hidden}
 .lad{display:flex;flex-direction:column;gap:4px}.lr{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:40px;color:var(--mute)}
 .lr i{width:28px;height:28px;border-radius:50%;background:#ffffff12;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700}
 .lr.nx{color:var(--ink);font-weight:500}.lr.nx i{background:var(--leaf);color:#0E1A13}.lr.got i{background:#9BE07A33;color:var(--leaf)}
 </style>
 <button class="back" data-back><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>Back</button>
-<div class="hero" aria-hidden="true"><svg width="64" height="56" viewBox="0 0 64 56" fill="none" stroke="#F4B860" stroke-width="3" stroke-linecap="round"><path d="M8 22h40v12a16 16 0 0 1-16 16h-8A16 16 0 0 1 8 34z"/><path d="M48 26h4a6 6 0 0 1 0 12h-5"/><path d="M20 4c-3 4 3 6 0 10M30 4c-3 4 3 6 0 10"/></svg><div style="width:70px;height:80px"><div class="grow" id="cdGrow"></div></div></div>
+<div class="hero" id="cdHero"></div>
 <h2 id="cdName"></h2>
 <p class="small row" style="gap:6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span id="cdLoc"></span></p>
 <div class="row" style="flex-wrap:wrap;gap:8px"><span class="pill ch" id="cdQuiet" style="align-self:auto"></span><span class="pill" style="align-self:auto">Good for groups</span></div>
@@ -400,7 +345,6 @@ input.f{width:100%;min-height:56px;border-radius:14px;border:1.5px solid #9BE07A
 <h2>Profile</h2>
 <div class="card col"><span class="small">Your name</span><div class="row"><input class="f" id="pfName" maxlength="20"><button class="btn p" id="pfSave" style="width:auto">Save</button></div></div>
 <div class="card">
-<div class="set"><b>Appearance</b><select class="theme-select" aria-label="Color theme"><option value="dark">Dark mode</option><option value="light">Light mode</option></select></div>
 <div class="set"><div><b>Demo speed</b><p class="small">The table blooms in 3 minutes instead of 45.</p></div><button class="tg" id="tgSpeed" aria-label="Demo speed"></button></div>
 <div class="set"><div><b>Sample history</b><p class="small">Example memories and stamps, so the garden and cafés are not empty in a demo.</p></div><button class="tg" id="tgSample" aria-label="Sample history"></button></div>
 </div>
@@ -465,10 +409,11 @@ const dot=s=>/[.!?]$/.test(s)?s:s+'.',cap=s=>s.charAt(0).toUpperCase()+s.slice(1
 
 /* ---------- data ---------- */
 const CAFES=[
-{id:'brew-co',name:'Brew & Co.',area:'Delhi',dist:'0.4 km',good:'Friends, office',tags:['friends','office'],quiet:[15,18],close:'11 pm',first:'Free cookie or chai for the table'},
-{id:'courtyard',name:'The Courtyard Kitchen',area:'Delhi',dist:'0.9 km',good:'Families',tags:['family'],quiet:[16,18],close:'11 pm',first:'Free chai for the table'},
-{id:'chai-point',name:'Chai Point Social',area:'Delhi',dist:'1.2 km',good:'Friends',tags:['friends'],quiet:[14,17],close:'10 pm',first:'Free chai for the table'},
-{id:'saffron',name:'Saffron House',area:'Delhi',dist:'2.1 km',good:'Family, office',tags:['family','office'],quiet:[15,18],close:'11:30 pm',first:'Free masala chai for the table'}];
+{id:'brew-co',name:'Brew & Co.',area:'Delhi',dist:'0.4 km',good:'Friends, office',tags:['friends','office'],quiet:[15,18],close:'11 pm',first:'Free cookie or chai for the table',bg:'#F4EFE4'},
+{id:'courtyard',name:'The Courtyard Kitchen',area:'Delhi',dist:'0.9 km',good:'Families',tags:['family'],quiet:[16,18],close:'11 pm',first:'Free chai for the table',bg:'#F7F5ED'},
+{id:'chai-point',name:'Chai Point Social',area:'Delhi',dist:'1.2 km',good:'Friends',tags:['friends'],quiet:[14,17],close:'10 pm',first:'Free chai for the table',bg:'#B82F25'},
+{id:'saffron',name:'Saffron House',area:'Delhi',dist:'2.1 km',good:'Family, office',tags:['family','office'],quiet:[15,18],close:'11:30 pm',first:'Free masala chai for the table',bg:'#F5E4B9'}];
+const logo=(c,size)=>`<span class="th" style="background:${c.bg}"><img src="logos/${c.id}-${size}.webp" alt="${esc(c.name)} logo"></span>`;
 const cafeById=id=>CAFES.find(c=>c.id===id)||CAFES[0];
 /* [blooms needed, full text, "Next:" text, short text] */
 const LADDER=c=>[[1,c.first,'free chai for the table','free chai'],[3,'A dessert to share','dessert to share','a dessert'],[5,'A free drink each','a free drink each','free drink'],[10,'15% off the bill','15% off the bill','15% off'],[15,'25% off (up to ₹300)','25% off (up to ₹300)','25% off']];
@@ -697,14 +642,14 @@ function saveMem(s,done){const key=mkey(s);if(SAVED===key)return;const g=garden(
 
 /* ---------- render: app tabs ---------- */
 function renderHome(){if(!ME.name&&!LS.get('welcomed',false)){grow('#wGrow','plant',.95,0);return show('s-welcome')}const h=new Date().getHours();$('#hHi').textContent=(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+',';$('#hName').textContent=ME.name||'there';$('#hAv').textContent=(ME.name||'?')[0].toUpperCase();if(!$('#hQr').innerHTML)$('#hQr').innerHTML=qrSvg('mehfil');
-$('#hMini').innerHTML=[CAFES[0],CAFES[2]].map(c=>{const n=blooms(c.id),nx=nextOf(c,n);return`<button class="mc" data-cafe="${c.id}"><span class="th">${CUP}</span><b>${esc(c.name)}</b><span>${nx?esc(cap(nx[3]))+' on '+ord(nx[0])+' bloom':'Top reward reached'}</span></button>`}).join('');
+$('#hMini').innerHTML=[CAFES[0],CAFES[2]].map(c=>{const n=blooms(c.id),nx=nextOf(c,n);return`<button class="mc" data-cafe="${c.id}">${logo(c,'card')}<b>${esc(c.name)}</b><span>${nx?esc(cap(nx[3]))+' on '+ord(nx[0])+' bloom':'Top reward reached'}</span></button>`}).join('');
 const recent=memories().find(m=>m.done),pc=recent?cafeById(recent.cafe):CAFES[1],n=blooms(pc.id),nx=nextOf(pc,n);
 $('#hProg').innerHTML=`<div class="row sp"><b>Your progress at ${esc(pc.name)}</b>${nx?`<span style="color:var(--leaf);font-weight:700;font-size:14px">${n} of ${nx[0]}</span>`:''}</div><div class="row sp" style="margin-top:10px"><div class="stp">${stamps(n,nx?nx[0]:n)}</div><span class="small" style="color:var(--chai)">${nx?'Next: '+esc(nx[2]):'Top reward reached'}</span></div>`;show('s-home')}
 let FILT=null;
 function renderCafes(){const q=$('#cSearch').value.trim().toLowerCase();const list=CAFES.filter(c=>(!q||(c.name+' '+c.area+' '+c.good).toLowerCase().includes(q))&&(!FILT||FILT==='quiet'||c.tags.includes(FILT)));
-$('#cList').innerHTML=list.map(c=>{const n=blooms(c.id),nx=nextOf(c,n);return`<button class="card cc" data-cafe="${c.id}"><span class="th">${CUP}</span><span><b>${esc(c.name)}</b><span class="small">${esc(c.dist)} · ${esc(c.good)}</span><br><span class="nx">${FILT==='quiet'||quiet(c)?esc(qhTxt(c)):nx?'Next: '+esc(nx[2]):'Top reward reached'}</span></span><span class="pr">${nx?`${n}/${nx[0]}`:n}</span></button>`}).join('')||'<p class="mute">No cafés match that search.</p>';
+$('#cList').innerHTML=list.map(c=>{const n=blooms(c.id),nx=nextOf(c,n);return`<button class="card cc" data-cafe="${c.id}">${logo(c,'thumb')}<span><b>${esc(c.name)}</b><span class="small">${esc(c.dist)} · ${esc(c.good)}</span><br><span class="nx">${FILT==='quiet'||quiet(c)?esc(qhTxt(c)):nx?'Next: '+esc(nx[2]):'Top reward reached'}</span></span><span class="pr">${nx?`${n}/${nx[0]}`:n}</span></button>`}).join('')||'<p class="mute">No cafés match that search.</p>';
 $$('#cFlt button').forEach(b=>b.classList.toggle('on',b.dataset.f===FILT));show('s-cafes')}
-function openCafe(c){LAST_CAFE=c;grow('#cdGrow','plant',.35,0);$('#cdName').textContent=c.name;$('#cdLoc').textContent=`${c.area} · ${c.dist} · Open till ${c.close}`;$('#cdQuiet').innerHTML=CLK+esc(qhTxt(c));
+function openCafe(c){LAST_CAFE=c;$('#cdHero').style.background=c.bg;$('#cdHero').innerHTML=`<img src="logos/${c.id}-hero.webp" alt="${esc(c.name)} logo">`;$('#cdName').textContent=c.name;$('#cdLoc').textContent=`${c.area} · ${c.dist} · Open till ${c.close}`;$('#cdQuiet').innerHTML=CLK+esc(qhTxt(c));
 const n=blooms(c.id),nx=nextOf(c,n);$('#cdLad').innerHTML=LADDER(c).map(r=>`<div class="lr ${nx&&r[0]===nx[0]?'nx':r[0]<=n?'got':''}"><i>${r[0]}</i><span>${esc(r[1])}</span>${nx&&r[0]===nx[0]?'<span class="chip2">Next</span>':r[0]<=n?'<span class="small" style="color:var(--leaf)">Earned</span>':'<span></span>'}</div>`).join('');show('s-cafe')}
 let GV='mem';
 function renderGarden(){const ms=memories();$$('#gSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===GV));
@@ -755,24 +700,6 @@ $('#gbGo').onclick=()=>{if(MODE!=='guest'){CUR=null;show('s-bloom');return}overl
 $('#gbNo').onclick=()=>{leave();PREV=[];renderHome()};
 $('#gSeg').onclick=e=>{const b=e.target.closest('[data-v]');if(b){GV=b.dataset.v;renderGarden()}};$('#gAll').onclick=()=>{GV='stamps';renderGarden()};
 $('#pfSave').onclick=()=>{const v=$('#pfName').value.trim().slice(0,20);if(v){ME.name=v;LS.set('name',v);toast('Saved')}};
-const themeSelect = document.querySelector('.theme-select');
-const welcomeSwitch = document.querySelector('#s-welcome .theme-switch');
-document.getElementById('hAv').before(welcomeSwitch.cloneNode(true));
-const themeButtons = document.querySelectorAll('.theme-switch button');
-function syncThemeControls(theme) {
-  themeSelect.value = theme;
-  for (const button of themeButtons) {
-    button.setAttribute('aria-pressed', String(button.dataset.mode === theme));
-  }
-}
-function chooseTheme(theme) {
-  applyTheme(theme);
-  LS.set('theme', theme);
-  syncThemeControls(theme);
-}
-syncThemeControls(document.documentElement.dataset.theme);
-themeSelect.onchange = () => chooseTheme(themeSelect.value);
-for (const button of themeButtons) button.onclick = () => chooseTheme(button.dataset.mode);
 $('#tgSpeed').onclick=()=>{LS.set('speed',!demoSpeed());renderProfile()};$('#tgSample').onclick=()=>{LS.set('sample',!useSample());renderProfile()};
 $('#pfSolo').onclick=()=>needName(()=>soloStart(CAFES[0],7));$('#pfCards').onclick=renderCards;$('#tcPrint').onclick=()=>{try{window.print()}catch(e){toast('Printing is not available here')}};
 let taps=[];$('#clk').onclick=()=>{const n=Date.now();taps=taps.filter(t=>n-t<1200);taps.push(n);if(taps.length>=3&&MODE==='host'){DEMO=true;$('#demo').classList.add('on')}};
